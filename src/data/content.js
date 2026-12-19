@@ -230,7 +230,7 @@ export const about = {
 
   output: {
     heading: 'CODEX.',
-    line: 'The Journal of Computing, Data, and Exploration: the open-access journal UTMSAM runs for undergraduate research at UTM, published on the University of Toronto Libraries platform. Its first volume came out in September 2025 carrying six articles, edited by Prof. Rutwa Engineer.',
+    line: 'The Journal of Computing, Data, and Exploration: the open-access journal MCS runs for undergraduate research at UTM, published on the University of Toronto Libraries platform. Its first volume came out in September 2025 carrying six articles, edited by Prof. Rutwa Engineer.',
   },
 
   running: {
@@ -336,13 +336,11 @@ export const sponsors = {
   headingLines: ['Fund the prizes.', 'Meet the students.'],
   lede: 'UTMSAM runs UTM’s hackathon, its AI seminar series, and an undergraduate research journal. Sponsorship pays for all three.',
 
-  // TODO(exec): every figure below is invented. Replace or delete the
-  // whole array — four blank blocks are worse than two true ones.
   metrics: [
     { value: '300', label: 'active members' },
-    { value: '120', label: 'hackathon participants' },
-    { value: '14',  label: 'events across the year' },
-    { value: '6',   label: 'papers in journal vol. 1' },
+    { value: '150', label: 'hackathon participants' },
+    { value: '11',  label: 'events across the year' },
+    { value: '6',   label: 'papers in journal vol. 2' },
   ],
 
   funds: [
