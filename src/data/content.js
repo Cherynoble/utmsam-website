@@ -265,18 +265,17 @@ export const research = {
       'Prof. Rutwa Engineer is the journal’s academic director and editor-in-chief, and one of UTMSAM’s two faculty advisors.',
     ],
     volume: {
-      label: 'Vol. 1 No. 1',
-      published: 'September 2025',
-      theme: 'The first volume takes the integration of knowledge and practice as its theme: computing and data methods applied to problems across disciplines, from algorithmic work through to the human dimensions of technology.',
+      label: 'Vol. 2 No. 1',
+      published: 'September 2026',
     },
-    // TODO(exec): update when the second edition is released.
+    // TODO(exec): update when the third edition is released.
     articles: [
-      { title: 'Student-Faculty Co-Creation of Open Educational Resources for Learning Applied Statistics with Open Source Software Tools', authors: 'Nurlana Alili, Xi Su' },
-      { title: 'Predicting Protein Functions: A Deep Learning Approach to Unraveling Biological Complexity', authors: 'Dev Shah, Uyiosa Iyekekpolor, Adam Hameed, Tanish Roy' },
-      { title: 'Multiscale Regression for Chronic Kidney Disease via Age-Curvature and Electrolytes', authors: 'Mingyu Sun' },
-      { title: 'Multi-Modal Deep Learning for Retinal Analysis', authors: 'Dev Shah, Saadullah Shahzad, Inaam Azeezur-Rahman, Tanish Roy' },
-      { title: 'Goldbach’s Conjecture', authors: 'Mariana Vazquez Coello' },
-      { title: 'Building an Emphatic AI Coach & Agent', authors: 'Dev Vora, Dev Shah, Tanish Roy, Mehtab Cheema, Saadullah Shahzad' },
+      { title: 'The History and Development of the Burnside Problem', authors: 'Mariana Vazquez Coello' },
+      { title: 'Leveraging High-Performance Scientific Computing for the Limited-Memory Hyperparameter Tuning of Large-Scale Unconstrained Continuous Optimization Solvers', authors: 'Yuchen Gao' },
+      { title: 'Ensemble Deep Learning Approaches for AI-Altered Video Detection', authors: 'Laiba Khan, Hung-Mao Wu, Wei Lin, Frank Bi, Yousef Abdelhadi' },
+      { title: 'JetBrains Long Code Arena', authors: 'Qais Al-Khatib, Inaas Asad, Mehtab Cheema, Adam Hadzikadunic, Taran Singh, Haoping Yang' },
+      { title: 'An Introduction to Mathematical Epidemiology and the Compartmental Modelling of Infectious Disease Dynamics via an Interdisciplinary E-Book Initiative', authors: 'Valerie Pan' },
+      { title: 'Bridging Statistical Theory And Applied Concepts Using A Student-Faculty Collaborative Approach To Web-Based Tutorials', authors: 'Aarushi Alreja, Kabir Bhatia' },
     ],
   },
 
