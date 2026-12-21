@@ -1,0 +1,20 @@
+---
+import { team } from '../../data/content.js';
+---
+<div id="team" role="region" aria-labelledby="team-title">
+ <div class="team-stage">
+  <div class="team-intro">
+   <h2 id="team-title">Meet the people<br>behind UTMSAM.</h2>
+   <p>Seven student executives and two faculty advisors run our workshops, competitions and research projects at UTM.</p>
+  </div>
+  <ul class="team-track">
+   {[...team.advisors, ...team.exec].map(person => (
+    <li>
+     <div class="team-portrait" aria-hidden="true"></div>
+     <h3>{person.name}</h3>
+     <span>{person.role}</span>
+    </li>
+   ))}
+  </ul>
+ </div>
+</div>

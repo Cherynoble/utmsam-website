@@ -1,0 +1,32 @@
+---
+import { site } from '../../data/site.js';
+---
+<div id="programs" role="region" aria-labelledby="program-title">
+ <div class="program-stage">
+  <div>
+   <h2 id="program-title">What we do.</h2>
+   <div class="program-row active">
+    <button aria-expanded="true" aria-controls="workshops"><small>01</small> Workshops</button>
+    <div class="program-body" id="workshops"><div>
+     <p>Start with a dataset and train your first model. We’ll walk through the code together and look at where the model gets things wrong.</p>
+     <a class="link" href="#events">Explore events ↑</a>
+    </div></div>
+   </div>
+   <div class="program-row">
+    <button aria-expanded="false" aria-controls="competitions"><small>02</small> Competitions</button>
+    <div class="program-body" id="competitions" inert><div>
+     <p>Follow a trail of puzzles across campus at HedgeHunt, or team up at EmberHacks to build a working prototype in eight hours.</p>
+     <a class="link" href={site.instagram}>Find the next competition ↗</a>
+    </div></div>
+   </div>
+   <div class="program-row">
+    <button aria-expanded="false" aria-controls="research"><small>03</small> Research</button>
+    <div class="program-body" id="research" inert><div>
+     <p>Turn a question into an experiment with a student research team. Test your approach, compare the results and write up what you found.</p>
+     <a class="link" href="https://jps.library.utoronto.ca/index.php/mcsjournal">Browse CODEX ↗</a>
+    </div></div>
+   </div>
+  </div>
+  <div class="program-art" aria-hidden="true"><canvas></canvas></div>
+ </div>
+</div>

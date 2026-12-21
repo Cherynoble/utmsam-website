@@ -1,229 +1,35 @@
 ---
-import Base from '../layouts/Base.astro';
-import BlockField from '../components/BlockField.astro';
-import BlockStrip from '../components/BlockStrip.astro';
-import PinnedUnit from '../components/PinnedUnit.astro';
-import PixelIcon from '../components/PixelIcon.astro';
-import FinalCta from '../components/FinalCta.astro';
-import Btn from '../components/Btn.astro';
-import { pillars, programs, news } from '../data/content.js';
-import { site } from '../data/site.js';
-
+import SiteHead from '../components/SiteHead.astro';
+import Hero from '../components/home/Hero.astro';
+import Events from '../components/home/Events.astro';
+import Programs from '../components/home/Programs.astro';
+import Team from '../components/home/Team.astro';
+import Footer from '../components/home/Footer.astro';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const [lead, ...rest] = news;
 ---
-<Base progress>
-  <!-- Claim -->
-  <section class="hero" data-takeover-stage>
-    <div class="container hero__inner">
-      <div class="hero__text">
-        <h1>
-          <span class="visually-hidden">Models that leave the classroom.</span>
-          <span class="hero-line" aria-hidden="true" style="--i:0"><span>Models that leave</span></span>
-          <span class="hero-line" aria-hidden="true" style="--i:1"><span>the classroom.</span></span>
-        </h1>
-        <p class="lede hero__lede">
-          A student-run society at UTM applying machine learning, data science,
-          and mathematical modeling to real problems.
-        </p>
-        <div class="hero__actions">
-          <Btn href={site.signupUrl}>Join UTMSAM</Btn>
-          <Btn href={`${base}/research`} variant="cream">See our research</Btn>
-        </div>
-      </div>
-      <div class="hero__media"><BlockField /></div>
-    </div>
-  </section>
-
-  <BlockStrip />
-
-  <!-- Proof of momentum -->
-  <section class="section container">
-    <h2 class="marker">Recent</h2>
-    <div class="news card-grid">
-      <a class="card news__lead" href={lead.href}>
-        <span class="mono news__meta">{lead.meta}</span>
-        <h3>{lead.title}</h3>
-        <span class="path">{lead.path}</span>
-      </a>
-      <div class="news__rest card-grid">
-        {rest.map(n => (
-          <a class="card" href={`${base}${n.href}`}>
-            <span class="mono news__meta">{n.meta}</span>
-            <h4>{n.title}</h4>
-            <span class="path">{n.path}</span>
-          </a>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- The map and the depth, side by side: the rail is the map. -->
-  <section class="section container pillars" aria-labelledby="pillars-h">
-    <div class="pillars__rail">
-      <h2 id="pillars-h" class="pillars__heading">Three things happen here.</h2>
-      <nav class="pillars__nav" aria-label="Sections">
-        <ol>
-          {pillars.map((p, i) => (
-            <li>
-              <a href={`#${p.id}`} data-rail={p.id}>
-                <span class="mono pillars__num">{String(i + 1).padStart(2, '0')}</span>
-                <span>{p.short}</span>
-              </a>
-            </li>
-          ))}
-        </ol>
-      </nav>
-    </div>
-
-    <div class="pillars__units">
-      {pillars.map((p, i) => <PinnedUnit pillar={p} index={i} />)}
-    </div>
-  </section>
-
-  <!-- The human layer -->
-  <section class="section container">
-    <h2>Everything else.</h2>
-    <ul class="programs">
-      {programs.map(p => (
-        <li class="programs__item">
-          <PixelIcon name={p.icon} size={56} decorative />
-          <div>
-            <h3 class="programs__title">{p.title}</h3>
-            <p class="body">{p.body}</p>
-          </div>
-        </li>
-      ))}
-    </ul>
-  </section>
-
-  <!-- The objection -->
-  <section class="objection">
-    <div class="container objection__inner">
-      <h2>You do not need a background in any of this.</h2>
-      <div class="objection__body">
-        <p class="body">
-          Most people arrive without having trained a model, and a good number
-          arrive without having written much code. Sessions assume nothing and
-          start from the beginning of whatever they cover.
-        </p>
-        <p class="body">
-          The society is open to every UTM student regardless of program or
-          year. There is no application and no interview.
-        </p>
-      </div>
-    </div>
-  </section>
-
-  <FinalCta />
-</Base>
-
-<style>
-  /* Padding sits on the container, not on .hero, so the container's
-     vertical rules run the full height of the section.
-
-     The hero takes the screen as a floor, not as a fixed height: dvh
-     rather than vh, so mobile browser chrome retracting does not leave
-     the fold in the wrong place, and min-height rather than height, so
-     a short window or a long headline grows the section instead of
-     clipping it. Below the stacking breakpoint the content is always
-     taller than the screen anyway, and the floor stops applying. */
-  /* The stage. `is-staged` is set by the takeover script and only when
-     the takeover is actually going to run, so a phone, a reader with
-     motion turned down, and a page with the script blocked all get the
-     hero at its natural height rather than a screen of empty runway
-     underneath it. The runway is below the fold either way, so switching
-     it on after load shifts nothing anyone can see.
-
-     80dvh of runway puts the pin — the stretch where the scrollbar moves
-     and the page does not — at 80dvh minus the nav, and leaves the
-     dissolve exactly one screen long, ending as the block strip below
-     reaches the top. Lengthen the runway to hold the freeze longer; the
-     dissolve stays one screen whatever it is set to. */
-  .hero { --takeover-runway: 80dvh; }
-  .hero.is-staged { height: calc(100dvh - var(--nav-height) + var(--takeover-runway)); }
-  .hero.is-staged .hero__inner { position: sticky; top: var(--nav-height); }
-
-  .hero__inner {
-    min-height: calc(100dvh - var(--nav-height));
-    padding-block: clamp(var(--space-8), 6vh, 88px) var(--section-y);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
-    gap: var(--space-16);
-    align-items: center;
-  }
-  .hero__lede { margin-top: var(--space-6); max-width: 40ch; }
-  .hero__actions { display: flex; gap: var(--space-3); margin-top: var(--space-8); flex-wrap: wrap; }
-
-  .news { grid-template-columns: 1.25fr 1fr; margin-top: var(--space-6); }
-  /* Cream on ivory needs the darker hairline, or the card has no edge. */
-  .news__lead { background: var(--cream); box-shadow: 0 0 0 1px var(--border-cream); display: grid; align-content: space-between; gap: var(--space-8); min-height: 300px; }
-  .news__rest { display: grid; }
-  .news__rest .card { display: grid; align-content: space-between; gap: var(--space-5); }
-  .news__meta { color: var(--ink-muted); }
-
-
-  /* The rail is the floorplan: it names the three units and stays put
-     while they scroll past, so the map and the depth are one section
-     instead of the same three things said twice. */
-  .pillars { display: grid; grid-template-columns: minmax(0, 240px) minmax(0, 1fr); gap: var(--space-16); align-items: start; }
-  .pillars__rail { position: sticky; top: calc(var(--nav-height) + var(--space-8)); }
-  .pillars__heading { font-size: var(--text-lg); line-height: var(--leading-lg); }
-  .pillars__nav ol { list-style: none; margin-top: var(--space-8); display: grid; }
-  /* Each item keeps the ramp step its block had on the old floorplan,
-     so the rail carries the same three colours the units used to. */
-  .pillars__nav li:nth-child(1) { --tint: var(--ramp-2); --tint-on: var(--ink); }
-  .pillars__nav li:nth-child(2) { --tint: var(--ramp-4); --tint-on: var(--ink); }
-  .pillars__nav li:nth-child(3) { --tint: var(--ramp-6); --tint-on: var(--accent-on); }
-  .pillars__nav a {
-    display: grid; grid-template-columns: auto 1fr; gap: var(--space-3);
-    padding: var(--space-3) 0 var(--space-3) var(--space-4);
-    /* The bar is always 4px so the current item does not shift the row. */
-    border-left: 4px solid color-mix(in srgb, var(--tint) 30%, transparent);
-    color: var(--ink-muted);
-    text-decoration: none;
-    transition: color var(--motion-base) var(--ease-standard),
-                border-color var(--motion-base) var(--ease-standard);
-  }
-  .pillars__nav a:hover { color: var(--ink); border-left-color: var(--tint); }
-  .pillars__nav a[aria-current='true'] { color: var(--ink); border-left-color: var(--tint); }
-  .pillars__num { color: var(--ink-muted); padding: 0 var(--space-1); }
-  .pillars__nav a[aria-current='true'] .pillars__num { background: var(--tint); color: var(--tint-on); }
-
-  .programs { list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-12) var(--space-16); margin-top: var(--space-12); }
-  .programs__item { display: grid; grid-template-columns: 56px 1fr; gap: var(--space-5); align-items: start; }
-  .programs__title { font-size: var(--text-lg); line-height: var(--leading-lg); margin-bottom: var(--space-2); }
-
-  /* Retint the hairline so the container rules carry across the
-     cream band. A rule that stops mid-page reads as a mistake. */
-  .objection { background: var(--cream); --border: var(--border-cream); }
-  .objection__inner { padding-block: var(--section-y); display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-16); align-items: start; }
-  .objection__inner h2 { max-width: 16ch; }
-  .objection__body > * + * { margin-top: var(--space-4); }
-
-  @media (max-width: 900px) {
-    .hero__inner { grid-template-columns: 1fr; gap: var(--space-8); }
-    .news { grid-template-columns: 1fr; }
-    .news__lead { min-height: 0; }
-    /* Below the split the rail is just a heading and a jump list. */
-    .pillars { grid-template-columns: 1fr; gap: var(--space-8); }
-    .pillars__rail { position: static; }
-    .programs { grid-template-columns: 1fr; gap: var(--space-8); }
-    .objection__inner { grid-template-columns: 1fr; gap: var(--space-6); }
-  }
-</style>
-
-<script>
-  // ponytail: rootMargin picks the unit crossing the top third; no
-  // scroll handler, no ratio maths. Swap for a scroll-driven timeline
-  // when Safari ships one.
-  const links = document.querySelectorAll('.pillars__nav a');
-  const io = new IntersectionObserver(
-    entries => entries.forEach(e => {
-      if (!e.isIntersecting) return;
-      links.forEach(a => a.setAttribute('aria-current', String(a.dataset.rail === e.target.id)));
-    }),
-    { rootMargin: '-20% 0px -70% 0px' }
-  );
-  document.querySelectorAll('.pillars__units .unit').forEach(u => io.observe(u));
-</script>
+<!doctype html>
+<html lang="en">
+<head>
+  <SiteHead themeColor="#130605" />
+  <link rel="stylesheet" href={base + "/copper/home.css"} />
+</head>
+<body>
+  <a class="skip-link" href="#events">Skip to content</a>
+  <Hero />
+  <div class="lab">
+    <Events />
+    <Programs />
+    <Team />
+  </div>
+  <Footer />
+  <script>
+    import '../scripts/home/navigation.js';
+    import '../scripts/home/hero.js';
+    import '../scripts/home/programs.js';
+    import '../scripts/home/team.js';
+    import '../scripts/home/events-footer.js';
+    import '../scripts/home/scroll.js';
+    import '../scripts/home/reveals.js';
+  </script>
+</body>
+</html>

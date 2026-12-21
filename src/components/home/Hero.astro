@@ -1,0 +1,21 @@
+---
+import { site } from '../../data/site.js';
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+<main id="top">
+<canvas aria-hidden="true"></canvas>
+<header class="mast"><nav aria-label="Main navigation">
+<a class="brand" href="#top" aria-label="UTMSAM home"><img class="mark" alt="UTMSAM" src={base + "/copper/mark.png"}></a>
+<div class="links" id="site-links">
+<a href="#events">Events</a><a href="#programs">What we do</a>
+<details><summary>Research</summary><div class="drop"><a href="https://jps.library.utoronto.ca/index.php/mcsjournal">CODEX journal ↗</a></div></details>
+<details><summary>Community</summary><div class="drop"><a href={site.discord}>Discord ↗</a><a href={site.instagram}>Instagram ↗</a></div></details>
+<details><summary>Society</summary><div class="drop"><a href="#team">Meet the team</a><a href={base + "/sponsors"}>Sponsors ↗</a><a href="#footer">Society details</a></div></details>
+</div>
+<div class="tools"><a href={"mailto:" + site.email}>Contact us</a><details><summary>Join UTMSAM</summary><div class="drop"><a href={site.signupUrl}>Sign up ↗</a><a href={site.discord}>Join Discord ↗</a></div></details></div>
+<button class="toggle" aria-label="Menu" aria-controls="site-links" aria-expanded="false"><svg width="22" height="18" viewBox="0 0 22 18" aria-hidden="true"><path stroke="currentColor" stroke-width="1.5" d="M1 5h20M1 13h20"/></svg></button>
+</nav></header>
+<section><div><div class='logos'><img alt='University of Toronto Mississauga' src={base + "/copper/utm.svg"}><img alt='UTMSAM' src={base + "/copper/mark.png"}></div><h1>Build models that<br>solve real problems<br>with UTMSAM</h1><p>We&rsquo;re a student-run society at the University of Toronto Mississauga exploring machine learning, data science and mathematical modeling.</p></div><aside><a class="action" href="#events">Explore events ↓</a><a href="#programs">Learn more</a></aside></section>
+<footer><span>SOCIETY FOR ALGORITHMIC MODELING</span><a href="#events">↓</a><a href="#events">SCROLL TO EXPLORE</a></footer>
+</main>
+<div class="hero-fade" aria-hidden="true"><div class="radiance"></div></div>
