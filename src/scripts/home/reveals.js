@@ -4,6 +4,7 @@ function setupReveals() {
   // Everything is visible in the base document. Only animate when it enters.
   if (!Element.prototype.animate || !window.IntersectionObserver) return;
   const quiet = matchMedia('(prefers-reduced-motion: reduce)');
+  const textEase = 'cubic-bezier(.32,0,.22,1)';
   const resolve = 'cubic-bezier(.215,.61,.355,1)',
     settle = 'cubic-bezier(.16,1,.3,1)';
   const live = new Set(),
@@ -43,18 +44,19 @@ function setupReveals() {
   document.addEventListener('focusin', (e) => clear(e.target));
   quiet.addEventListener('change', () => clear(document));
   addEventListener('pagehide', () => clear(document));
-  const sharp = (node, delay = 0, blur = 7) =>
+  const sharp = (node, delay = 0, blur = 4) =>
     play(
       node,
       [
         { filter: 'blur(' + blur + 'px)', opacity: 0, translate: '0 5px' },
         { filter: 'blur(0px)', opacity: 1, translate: '0 0' },
       ],
-      900,
+      1100,
       delay,
+      textEase,
     );
   // Keep original breaks, whitespace, semantics and selectable text.
-  function words(node, delay = 0, step = 40) {
+  function words(node, delay = 0, step = 55) {
     if (!node || quiet.matches) return;
     for (const child of [...node.childNodes]) {
       if (child.nodeType !== Node.TEXT_NODE) continue;
@@ -71,11 +73,12 @@ function setupReveals() {
       play(
         word,
         [
-          { opacity: 0, filter: 'blur(9px)' },
+          { opacity: 0, filter: 'blur(5px)' },
           { opacity: 1, filter: 'blur(0px)' },
         ],
-        800,
-        delay + Math.min(i * step, 520),
+        1150,
+        delay + Math.min(i * step, 620),
+        textEase,
       );
     });
   }
@@ -123,8 +126,8 @@ function setupReveals() {
     }
     play(one('.mast nav'), [{ opacity: 0.28 }, { opacity: 1 }], 1080, 0, resolve);
     play(one('.logos'), [{ opacity: 0.18 }, { opacity: 1 }], 1050, 60, resolve);
-    light(one('h1'), 1550, 75);
-    light(one('main section p'), 1380, 350);
+    light(one('h1'), 1800, 75);
+    light(one('main section p'), 1600, 350);
     document.querySelectorAll('main section aside a,main footer>*').forEach((item, i) => {
       play(
         item,

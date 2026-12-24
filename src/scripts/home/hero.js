@@ -8,6 +8,7 @@ function resize() {
   W = canvas.width = Math.min(2048, Math.round(innerWidth * devicePixelRatio * 1.25));
   canvas.height = H;
   img = ctx.createImageData(W, H);
+  resumeAt = 0;
   const sx = Math.min(1, innerWidth / innerHeight / 1.77778);
   // Fixed glass facets. Only the reflected light moves across them.
   columns = Array.from({ length: W }, (_, i) => {
@@ -19,7 +20,7 @@ function resize() {
   });
   if (heroReady) requestFrame();
 }
-let heroReady = false;
+let heroReady = false, resumeAt = 0;
 const bell = (x) => Math.exp(-x * x);
 resize();
 window.addEventListener('resize', resize);
@@ -33,6 +34,12 @@ let last = null,
   paused = false,
   heroVisible = true,
   heroFrame = 0;
+// Reserve the main thread for scrolling on machines where drawing the
+// background alone consumes a large part of a frame.
+let drawCost = 0;
+window.addEventListener('scroll', () => {
+  if (heroVisible && drawCost > 6) resumeAt = performance.now() + 80;
+}, { passive: true });
 function requestFrame() {
   if (!heroFrame && heroVisible) heroFrame = requestAnimationFrame(draw);
 }
@@ -41,11 +48,13 @@ function draw(now) {
   if (!heroVisible) return;
   if (!paused && !quietHero.matches) {
     requestFrame();
+    if (now < resumeAt) return;
     if (last !== null) elapsed += Math.min(40, now - last);
     last = now;
   } else {
     last = null;
   }
+  const drawStart = performance.now();
   const t = (elapsed / 10400 + 0.36) % 1,
     pixels = img.data;
   const sy = Math.min(1, (1.77778 * innerHeight) / innerWidth);
@@ -80,6 +89,7 @@ function draw(now) {
     }
   }
   ctx.putImageData(img, 0, 0);
+  drawCost = performance.now() - drawStart;
 }
 heroReady = true;
 requestFrame();
