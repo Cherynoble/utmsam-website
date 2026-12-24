@@ -1,37 +1,36 @@
 /* ============================================================
    UTMSAM design tokens
-   Warm-flat system. Light-locked by design: there is no dark
-   mode, deliberately. See DESIGN.md "No dark mode".
+   Midnight dark system. Surfaces are deep navy, with cool
+   blue, violet, magenta, and cyan material colors.
    ============================================================ */
 
 :root {
-  /* --- Surfaces. Never pure white. --------------------------- */
-  --warm-ivory:   #fffaeb;   /* page background, the foundation canvas */
-  --cream:        #fff0c2;   /* raised surface, secondary button */
-  --white:        #ffffff;   /* popovers and max-contrast moments only */
+  /* --- Surfaces. Deep midnight navy, never pure black. ------- */
+  --deep:         #17162f;   /* deepest surface, dark inset moments */
+  --warm-ivory:   #17162f;   /* page background, the foundation canvas */
+  --cream:        #24233e;   /* raised surface, secondary button */
+  --white:        #f3f1eb;   /* max-contrast moments only */
 
   /* --- Ink. Never pure black, never gray. -------------------- */
-  --ink:          #1f1f1f;   /* body text, primary button fill */
-  --ink-muted:    #3d3d3d;   /* secondary text. Still 10:1+, not a soft gray. */
+  --ink:          #f3f1eb;   /* body text, primary button fill */
+  --ink-muted:    #bcbacd;   /* secondary text */
 
   /* --- The block ramp. Material, not signal. ------------------
      Ordered light to dark. Used for blocks, icons, and the
      gradient strip. Only --accent carries meaning.             */
-  --ramp-1:       #ffd21f;   /* bright yellow  */
-  --ramp-2:       #ffb02e;   /* gold           */
-  --ramp-3:       #ffa110;   /* amber          */
-  --ramp-4:       #f9871a;   /* orange         */
-  --ramp-5:       #ef6a1e;   /* flame          */
-  --ramp-6:       #c62c15;   /* ember = accent */
+  --ramp-1:       #79aeb8;   /* muted cyan     */
+  --ramp-2:       #7187ad;   /* muted blue     */
+  --ramp-3:       #7a75b2;   /* muted indigo   */
+  --ramp-4:       #976ba8;   /* muted violet   */
+  --ramp-5:       #b66ea8;   /* muted magenta  */
+  --ramp-6:       #8f527f;   /* deep magenta   */
 
   /* --- Accent. Exactly one. ----------------------------------
-     #c62c15 clears 5.34:1 on ivory and 5.57:1 under white text,
-     so unlike the system this is modelled on, the accent is
-     safe as small text as well as fill. Still prefer fill.     */
-  --accent:        var(--ramp-6);
-  --accent-on:     #ffffff;
-  --accent-hover:  var(--ramp-5);   /* hover traverses UP the ramp, never lighten() */
-  --accent-active: #a32410;
+     Used for interactive meaning and magenta moments.          */
+  --accent:        #b66ea8;
+  --accent-on:     #17162f;
+  --accent-hover:  var(--ramp-4);   /* hover traverses UP the ramp, never lighten() */
+  --accent-active: #8f527f;
 
   /* --- Institutional secondary. NOT a UI accent. -------------
      Reserved for UofT / UTM affiliation and faculty content,
@@ -40,9 +39,9 @@
   --institution:  #002a5c;
 
   /* --- Borders ---------------------------------------------- */
-  --border:       #f0e8c8;   /* warm, barely there, on ivory */
-  --border-cream: #ecdfae;   /* the same weight of line, on cream */
-  --border-ink:   #1f1f1f;
+  --border:       #35344e;   /* cool, barely there, on midnight */
+  --border-cream: #46435f;   /* the same weight of line, on raised navy */
+  --border-ink:   #f3f1eb;
 
   /* --- Type -------------------------------------------------- */
   --font-body:    Arial, ui-sans-serif, system-ui, sans-serif;
@@ -91,18 +90,15 @@
   --radius-md: 2px;
   --radius-lg: 4px;
 
-  /* --- Elevation. Two levels only: flat, or golden-float. ----
-     Amber-tinted, negative X offset, so the light source sits
-     up-and-to-the-right on every raised element. A black
-     shadow on cream goes muddy; an amber one reads as sun.     */
+  /* --- Elevation. Two levels only: flat or raised. ------------ */
   --elev-flat: none;
   --elev-ring: 0 0 0 1px var(--border);
   --elev-raised:
-    -8px   16px  39px  rgba(127, 99, 21, 0.12),
-    -33px  64px  72px  rgba(127, 99, 21, 0.10),
-    -73px  144px 97px  rgba(127, 99, 21, 0.06);
+    -8px   16px  39px  rgba(10, 8, 56, 0.32),
+    -33px  64px  72px  rgba(10, 8, 56, 0.24),
+    -73px  144px 97px  rgba(10, 8, 56, 0.16);
 
-  --focus-ring: 0 0 0 3px rgba(198, 44, 21, 0.35);
+  --focus-ring: 0 0 0 3px rgba(182, 110, 168, 0.42);
 
   /* --- Motion. Two durations, one curve. That is the system. - */
   --motion-fast: 150ms;

@@ -11,25 +11,23 @@ default and lets components stay plain HTML + CSS, which is the entire
 requirement. Build output is a directory of files served from GitHub Pages
 under `base: /utmsam-website`.
 
-## No dark mode
+## Midnight palette
 
-Light-locked, deliberately. The system is warm-flat: the whole palette is
-built on ivory and cream, and the amber elevation shadows only read as
-sunlight against a warm ground. A dark inversion would need a second, unrelated
-palette and would produce a different site wearing the same name.
+The system is dark and atmospheric: the whole palette is built on deep navy
+surfaces with cool off-white text. The brand ramp moves through cyan, blue,
+indigo, violet, and magenta to match the UTMSAM election-style visual direction.
 
 ## Colour
 
-- **Surfaces are never pure white.** `--warm-ivory` is the canvas, `--cream`
-  the raised surface. `--white` is for popovers and max-contrast moments only.
-- **Ink is never pure black and never gray.** `--ink` / `--ink-muted`, both
-  well past 10:1.
+- **Surfaces are deep midnight navy, never pure black.** `--warm-ivory` is the
+  canvas, `--cream` the raised surface. `--white` is for max-contrast moments.
+- **Ink is cool off-white, never gray.** `--ink` / `--ink-muted` provide strong
+  contrast on the midnight surfaces.
 - **The ramp is material, not signal.** `--ramp-1` … `--ramp-6` run light to
   dark and exist to fill blocks, icons, and the strip. Only `--accent` carries
   meaning.
-- **Exactly one accent**, `--ramp-6` (#c62c15). It clears 5.34:1 on ivory and
-  5.57:1 under white text, so it is safe as small text — but still prefer it
-  as fill.
+- **Exactly one accent**, muted magenta (`#b66ea8`). It is used for interactive
+  meaning and high-energy brand moments.
 - **Hover traverses the ramp**, never `lighten()`. `--accent-hover` is the
   neighbouring ramp step.
 - **`--institution` (#002a5c) is not a UI accent.** Reserved for UofT / UTM
@@ -73,17 +71,17 @@ Two consequences worth knowing before you move anything:
   around it.** A wrapper that pads outside the container leaves the vertical
   rule with a gap at the top and bottom of every section. This is why `.hero`,
   `.objection`, and `.final` put `padding-block` on their inner container.
-- **Cream surfaces retint the hairline.** `--border` (#f0e8c8) is tuned to
-  ivory and vanishes against cream, so `.objection` and `.site-footer` set
+- **Raised surfaces retint the hairline.** `--border` (`#35344e`) is tuned to
+  midnight and stays distinct against indigo, so `.objection` and `.site-footer` set
   `--border: var(--border-cream)` on themselves and let it inherit. A rule
   that stops halfway down the page reads as a mistake, not as a break.
 
 Full-bleed elements deliberately interrupt the rules: the block strip is a
 band, and a band should span.
 
-Two elevation levels: flat, or golden-float. The raised shadow is amber-tinted
-with a negative X offset, so the light source sits up-and-to-the-right on every
-raised element. A black shadow on cream goes muddy; an amber one reads as sun.
+Two elevation levels: flat or raised. The raised shadow uses the midnight blue
+ground with a negative X offset, so the light source sits up-and-to-the-right
+on every raised element.
 
 Cards shift surface and gain a ring on hover. They never lift — `translateY`
 fights the flat architectural geometry.

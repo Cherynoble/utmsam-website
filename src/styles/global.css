@@ -141,7 +141,7 @@ a { color: inherit; text-decoration: none; }
 
 .skip-link {
   position: absolute; left: var(--space-4); top: -100px; z-index: 100;
-  background: var(--ink); color: var(--white);
+  background: var(--ink); color: var(--warm-ivory);
   padding: var(--space-3) var(--space-4);
 }
 .skip-link:focus { top: var(--space-4); }
@@ -187,14 +187,14 @@ a { color: inherit; text-decoration: none; }
 .btn:focus-visible .btn__label { transform: translateX(var(--space-6)); }
 .btn:hover .btn__icon--in,
 .btn:focus-visible .btn__icon--in { transform: translateX(0); }
-.btn--primary { background: var(--ink); color: var(--white); }
-.btn--primary:hover { background: var(--accent); }
+.btn--primary { background: var(--ink); color: var(--warm-ivory); }
+.btn--primary:hover { background: var(--accent); color: var(--accent-on); }
 .btn--primary:active { background: var(--accent-active); }
 
 .btn--cream { background: var(--cream); color: var(--ink); box-shadow: var(--elev-ring); }
 .btn--cream:hover { background: var(--ramp-2); }
 
-.btn--ghost { background: transparent; color: var(--ink); box-shadow: 0 0 0 1px rgba(31,31,31,.18); }
+.btn--ghost { background: transparent; color: var(--ink); box-shadow: 0 0 0 1px rgba(243,241,235,.18); }
 .btn--ghost:hover { background: var(--cream); }
 
 /* ============================================================
