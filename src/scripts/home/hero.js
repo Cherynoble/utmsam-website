@@ -1,6 +1,8 @@
 const canvas = document.querySelector('canvas'),
   ctx = canvas.getContext('2d', { alpha: false });
-const H = 240;
+// Keep the narrow glass facets sharp horizontally. The vertical gradients
+// are broad enough for the browser to interpolate between 48 samples.
+const H = 48;
 let W, img, columns;
 function resize() {
   W = canvas.width = Math.min(2048, Math.round(innerWidth * devicePixelRatio * 1.25));
@@ -61,7 +63,7 @@ function draw(now) {
     const top = 0.24 + 0.24 * Math.sin(dx * 4.553 - 2.7);
     const spill = 0.35 - 0.15 * Math.sin(dx * 4.553) - 0.1 * facet;
     for (let j = 0, k = i * 4; j < H; j++, k += 4 * W) {
-      const y = (j / H - 0.5) * sy + 0.5;
+      const y = ((j + 0.5) / H - 0.5) * sy + 0.5;
       const a = glow((y - highlight) * 6.85) * core;
       const b = glow((y - highlight) * 3.2) * halo;
       const c = glow((y - top - 0.08 * facet) * 2.64);
