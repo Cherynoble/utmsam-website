@@ -63,6 +63,7 @@ button {
 .rail img {
   mix-blend-mode: luminosity;
   opacity: .62;
+  filter: grayscale(1) brightness(.7);
 }
 .fl {
   position: absolute;

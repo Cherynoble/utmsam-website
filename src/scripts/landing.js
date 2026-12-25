@@ -242,14 +242,14 @@ class Landing {
     // Keep only light and dark from the picture, then run it from one colour to another.
     const map = (dark, light, flat) => (fill) => { fill('saturation', '#808080'); if (flat) { const n = Math.round(255 * flat).toString(16).padStart(2, '0'); fill('source-over', '#808080' + n); } fill('multiply', light); fill('lighten', dark); fill('screen', dark + '66'); };
     const tint = (lo, hi, flat) => (fill) => { const v = (h) => [1, 3, 5].map((n) => parseInt(h.slice(n, n + 2), 16)), a = v(lo), b = v(hi); fill('saturation', '#808080'); fill('source-over', '#808080' + Math.round(255 * flat).toString(16).padStart(2, '0')); fill('multiply', `rgb(${b.map((x, n) => x - a[n])})`); fill('lighter', lo); };
-    this.arts = [tint('#110d30', '#4a3798', 0.12), tint('#070a2c', '#2850c8', 0.1), tint('#0a0920', '#241d58', 0.12)].map((p, i) => make(this.imgs[i], p));
+    this.arts = [tint('#110d30', '#4a3798', 0.12), tint('#070a2c', '#2850c8', 0.1), tint('#b4c6dd', '#fcfaf5', 0.12)].map((p, i) => make(this.imgs[i], p));
     // The words glow on their own until you fly into them.
-    this.lifted = [tint('#8a78e6', '#ece6ff', 0.12), tint('#7cc4e4', '#f2fbff', 0.2), tint('#b9b2ea', '#fcfaff', 0.12)].map((p, i) => make(this.imgs[i], p));
+    this.lifted = [tint('#8a78e6', '#ece6ff', 0.12), tint('#7cc4e4', '#f2fbff', 0.2), tint('#b4c6dd', '#fcfaf5', 0.12)].map((p, i) => make(this.imgs[i], p));
   }
   // One artwork, drifting slowly. rib 1 = seen through fluted glass, 0 = clear.
   art(g, i, W, H, time, near, rib, set, alpha) {
     const a = (set || this.arts)[i], see = alpha == null ? 1 : alpha;
-    if (see <= 0) return; if (!a) { g.fillStyle = ['#2c2166', '#142a7c', '#1c1748'][i]; g.fillRect(0, 0, W, H); return; }
+    if (see <= 0) return; if (!a) { g.fillStyle = ['#2c2166', '#142a7c', '#dfe6ee'][i]; g.fillRect(0, 0, W, H); return; }
     const k = Math.max(W / a.width, H / a.height) * near, w = a.width * k, h = a.height * k;
     const ox = (W - w) / 2 + Math.sin(time * 0.13 + i) * (w - W) * 0.4, oy = (H - h) / 2 + Math.cos(time * 0.17 + i * 2) * (h - H) * 0.4;
     g.globalAlpha = see;
@@ -308,7 +308,7 @@ class Landing {
       void main(){
         if(face>1.5){float e=.62*glow.w;gl_FragColor=vec4(vec3(.953,.945,.922)*e,e);return;}
         if(face>.5){float v=(dot(at,vec2(.62,.78))-glow.x)/glow.y,a=max(0.,1.-abs(v))*.34*glow.w;gl_FragColor=vec4(vec3(.9,.95,1.)*a,a);return;}
-        vec3 c=lit<.5?mix(vec3(.13,.11,.38),vec3(.36,.36,.9),lit*2.):mix(vec3(.36,.36,.9),vec3(.76,.84,1.),lit*2.-1.);
+        vec3 c=lit<.5?mix(vec3(.05,.08,.27),vec3(.15,.31,.8),lit*2.):mix(vec3(.15,.31,.8),vec3(.45,.7,.96),lit*2.-1.);
         gl_FragColor=vec4(c,1.);
       }`);
     if (!back || !body) return null;
@@ -412,7 +412,7 @@ class Landing {
       // Only the big circuit half can hide its own walls; the small blocks can go shade by shade.
       if (n > 40) list.sort((a, b) => b[0] - a[0]); else list.sort((a, b) => a[5] - b[5]);
       // Neighbouring walls of the same shade go down in one stroke of the brush.
-      const flush = (lit) => { const m = (v, w, h) => Math.round(lit < 0.5 ? v + (w - v) * lit * 2 : w + (h - w) * (lit * 2 - 1)); g.fillStyle = `rgb(${m(33, 92, 194)},${m(28, 92, 214)},${m(97, 230, 255)})`; g.fill(); };
+      const flush = (lit) => { const m = (v, w, h) => Math.round(lit < 0.5 ? v + (w - v) * lit * 2 : w + (h - w) * (lit * 2 - 1)); g.fillStyle = `rgb(${m(13, 38, 115)},${m(20, 79, 179)},${m(69, 204, 245)})`; g.fill(); };
       let shade = -1;
       for (const [, a, b, c, d, l] of list) {
         const lit = Math.round(l * 11) / 11; if (lit !== shade) { if (shade >= 0) flush(shade); g.beginPath(); shade = lit; }
