@@ -1,35 +1,33 @@
 ---
 import SiteHead from '../components/SiteHead.astro';
-import Hero from '../components/home/Hero.astro';
-import Events from '../components/home/Events.astro';
-import Programs from '../components/home/Programs.astro';
-import Team from '../components/home/Team.astro';
-import Footer from '../components/home/Footer.astro';
+import Hero from '../components/landing/Hero.astro';
+import Events from '../components/landing/Events.astro';
+import Journey from '../components/landing/Journey.astro';
+import Footer from '../components/landing/Footer.astro';
+import '../styles/landing.css';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+// Here rather than in the stylesheet, because these paths change with the base.
+const assets = `@font-face{font-family:'Inter Tight';src:url('${base}/copper/inter.ttf');font-weight:100 900;font-display:swap}:root{--mark:url('${base}/copper/mark.png')}`;
 ---
 <!doctype html>
 <html lang="en">
 <head>
   <SiteHead themeColor="#130605" />
-  <link rel="stylesheet" href={base + "/copper/home.css"} />
+  <link rel="preload" href={base + "/copper/inter.ttf"} as="font" type="font/ttf" crossorigin />
+  <style is:inline set:html={assets}></style>
 </head>
 <body>
   <a class="skip-link" href="#events">Skip to content</a>
-  <Hero />
-  <div class="lab">
-    <Events />
-    <Programs />
-    <Team />
+  <div id="top" style="background:#0b0403;color:#fff;font-family:'Inter Tight',Inter,sans-serif;overflow-x:clip">
+    <Hero />
+    <main>
+      <Events />
+      <Journey />
+    </main>
+    <Footer />
   </div>
-  <Footer />
   <script>
-    import '../scripts/home/navigation.js';
-    import '../scripts/home/hero.js';
-    import '../scripts/home/programs.js';
-    import '../scripts/home/team.js';
-    import '../scripts/home/events-footer.js';
-    import '../scripts/home/scroll.js';
-    import '../scripts/home/reveals.js';
+    import '../scripts/landing.js';
   </script>
 </body>
 </html>

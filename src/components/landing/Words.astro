@@ -1,0 +1,8 @@
+---
+// Splits text so each word, or each letter, can arrive on its own.
+const { text, letters = false } = Astro.props;
+const words = text.split(' ');
+---
+{words.map((word, i) => <>{i > 0 && ' '}{letters
+  ? <span class="w" aria-hidden="true">{[...word].map((c) => <span class="c">{c}</span>)}</span>
+  : <span class="w">{word}</span>}</>)}
