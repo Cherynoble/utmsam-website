@@ -196,7 +196,7 @@ class Landing {
   }
   // Every letter blurred once, small, at a few strengths. Blending between them looks like a live blur and costs almost nothing.
   softLetters(k) {
-    const all = (this.soft = this.soft && this.softFor === this.metrics ? this.soft : []); this.softFor = this.metrics;
+    const all = (this.softGlyphs = this.softGlyphs && this.softFor === this.metrics ? this.softGlyphs : []); this.softFor = this.metrics;
     if (all[k]) return all[k];
     const em = 120, pad = 30, w = this.words[k];
     return (all[k] = [...w.t].map((ch) => {
