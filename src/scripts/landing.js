@@ -1,6 +1,7 @@
 const ART_W = 480, ART_H = 400;
 // The logo as 34 panes of glass, traced from mark.png (342 x 306).
 const MARK = { x: 314, y: 140, r: 19.0, mids: [[266, 153], [77, 90], [135, 127], [62, 126], [70, 229], [66, 272], [70, 185], [24, 218], [151, 203], [24, 174], [114, 225], [152, 159], [119, 264], [114, 181], [29, 142], [128, 42], [94, 49], [116, 61], [127, 15], [115, 87], [160, 52], [150, 29], [140, 90], [93, 74], [161, 78], [107, 29], [261, 232], [230, 178], [228, 43], [289, 190], [290, 121], [260, 75], [230, 143], [266, 157]], panes: ["M228.2 13.2L238 17L256 27.5L257.5 63.5L252.4 69.3L251.9 70L251.4 70.7L251 71.4L250.7 72.2L250.4 73L250.2 73.8L250 74.7L249.9 75.6L249.9 76.5L250 77.4L250.1 78.3L250.3 79.2L250.7 80.1L251.1 81L251.6 81.8L252.1 82.6L252.8 83.3L253.5 84L254.3 84.6L255.1 85.2L256 85.6L257 86L257.9 86.3L258.9 86.4L259.8 86.5L260.7 86.5L261.6 86.5L262.5 86.3L263.3 86.1L264.2 85.8L265 85.4L265.9 84.9L266.6 84.4L267.4 83.8L268 83.1L268.6 82.4L269.1 81.7L269.5 81L269.8 80.3L270.1 79.5L270.4 78.7L270.5 77.9L270.6 77L270.7 76.1L270.6 75.2L270.5 74.3L270.3 73.4L270 72.6L265.2 63.2L266.8 51L282.5 59.2L299.2 69.5L299 90.8L269.8 104L264 105.8L232 85.5L232.5 54.8L237.6 45.7L237.8 45L237.9 44.2L238 43.5L238.1 42.7L238 41.9L238 41.2L237.8 40.2L237.5 39.3L237.2 38.5L236.8 37.6L236.3 36.8L235.7 36L235.1 35.4L234.5 34.8L233.9 34.3L233.2 33.9L232.5 33.4L231.8 33.1L230.8 32.7L229.8 32.4L228.7 32.3L227.7 32.2L226.6 32.3L225.6 32.5L224.9 32.6L224.2 32.8L223.5 33.1L222.8 33.4L222.2 33.8L221.6 34.2L220.9 34.7L220.2 35.3L219.6 36L219.1 36.7L218.6 37.5L218.2 38.3L217.9 39L217.7 39.7L217.5 40.5L217.3 41.3L217.3 42L217.3 42.8L217.3 43.5L217.4 44.2L217.5 44.9L217.7 45.6L217.9 46.2L218.2 46.9L218.9 48.2L219.7 49.4L220.8 50.4L221.9 51.3L223.2 52L224.6 52.6L223 89.8L261 114.2L262 124.2L262.8 146L261.6 146.6L260.5 147.3L259.5 148.2L258.6 149.3L257.9 150.4L257.3 151.6L257.1 152.2L257 152.7L256.8 153.3L256.7 153.9L256.6 154.4L256.6 155L256.6 156L256.7 157.1L256.9 158.1L257.2 159L257.6 160L258.1 160.9L258.4 161.4L258.8 161.9L259.2 162.4L259.6 162.8L260.1 163.3L260.5 163.7L261 164L261.4 164.3L261.9 164.6L262.4 164.8L262.9 165.1L263.4 165.3L264.3 165.6L265.2 165.8L266.2 165.9L267.1 165.9L268 165.8L269 165.7L269.5 165.6L270 165.4L270.6 165.3L271.1 165L271.6 164.8L272.1 164.5L273 164L273.7 163.4L274.5 162.7L275.1 162L275.7 161.2L276.2 160.3L276.7 159.2L277.1 157.9L277.3 156.7L277.4 155.4L277.3 154.2L277.1 152.9L276.8 152.1L276.5 151.4L276.2 150.6L275.7 149.9L275.3 149.2L274.7 148.6L274.2 148L273.6 147.5L273 147L272.4 146.6L271.7 146.2L271 145.9L270.2 142L271 112.2L293 102.2L305.2 101.8L310.5 103L332 114.2L333 125L333 164.8L298.2 180L291 180.2L290 180L289 180L288 180L287 180.2L286 180.4L285.1 180.8L284.6 181L284 181.2L283.5 181.5L283 181.9L282.6 182.2L282.1 182.6L281.5 183.2L280.9 183.8L280.4 184.5L279.9 185.3L279.5 186.1L279.2 186.9L278.9 188L278.6 189.2L278.6 190.4L278.6 191.6L278.9 192.8L279.2 193.9L279.5 194.7L279.9 195.5L280.4 196.2L280.9 196.9L281.4 197.6L282 198.1L282.5 198.6L283.1 199L283.6 199.3L284.2 199.6L284.8 199.9L285.4 200.2L286.5 200.5L287.7 200.7L288.9 200.8L290.1 200.7L291.3 200.5L292.4 200.2L292.8 200.1L293.2 199.9L293.6 199.7L293.9 199.6L294.3 199.4L294.6 199.2L295.2 198.7L295.8 198.2L296.4 197.7L296.9 197.1L297.4 196.5L297.8 195.9L298.3 194.9L298.8 193.9L299.1 192.9L299.3 191.8L299.4 190.7L299.4 189.6L304.5 187L331.8 178.5L334 183.5L333.8 198L302.8 217.8L301.8 285L266.2 290.5L266.2 272L269 262.5L273.2 259L295 245.8L291 217L264.2 190.5L267.2 182L290.8 169L294.8 164.8L294.6 130.3L295.4 130L296.1 129.5L296.8 129L297.4 128.4L298 127.8L298.6 127.2L299.1 126.4L299.6 125.5L300 124.6L300.3 123.7L300.5 122.7L300.7 121.8L300.7 120.8L300.6 119.9L300.5 119L300.3 118.1L300 117.2L299.7 116.4L299.2 115.4L298.6 114.6L297.9 113.8L297.1 113.1L296.3 112.4L295.4 111.8L295 111.6L294.6 111.4L294.2 111.2L293.7 111.1L293.3 110.9L292.8 110.8L291.6 110.6L290.4 110.5L289.1 110.5L287.9 110.8L286.7 111.1L285.6 111.6L285 111.9L284.4 112.3L283.8 112.7L283.3 113.2L282.8 113.7L282.3 114.2L281.8 114.9L281.3 115.6L280.9 116.4L280.6 117.2L280.3 118L280.1 118.8L279.9 120L279.9 121.2L280 122.4L280.2 123.5L280.6 124.7L281.1 125.7L281.4 126.3L281.7 126.8L282.1 127.3L282.5 127.8L282.9 128.2L283.3 128.6L283.8 129L284.3 129.4L284.7 129.7L285.2 130L285.8 130.2L286.3 130.5L287 133.8L287 160.8L256.5 178L256 196.5L227 214.8L227.2 243.5L230 254L235.8 252.8L235.2 219.2L264 207.2L286 223.8L287 232L286.5 239.8L283.2 243L266.2 251.2L265.8 244.5L265.3 241.6L266.3 241.1L267.3 240.4L268.1 239.6L268.9 238.8L269.5 237.8L270.1 236.9L270.3 236.5L270.4 236.1L270.6 235.6L270.7 235.2L270.8 234.8L270.9 234.4L271.1 233.8L271.1 233.1L271.2 232.5L271.1 231.8L271.1 231.2L271 230.6L270.9 229.9L270.7 229.2L270.4 228.5L270.2 227.8L269.8 227.2L269.5 226.6L268.9 225.8L268.2 225L267.5 224.3L266.7 223.7L265.8 223.2L265 222.8L264 222.4L263.1 222.1L262.1 222L261.2 221.9L260.2 221.9L259.2 222L258.3 222.2L257.4 222.4L256.5 222.8L255.6 223.2L254.8 223.7L254.1 224.3L253.4 224.9L252.9 225.5L252.3 226.2L251.8 226.9L251.4 227.7L251.1 228.5L250.7 229.6L250.5 230.9L250.4 232.1L250.4 233.4L250.6 234.6L251 235.8L251.2 236.5L251.5 237.1L251.9 237.7L252.3 238.3L252.7 238.8L253.2 239.4L253.8 240L254.4 240.5L255.1 241L255.9 241.4L256.7 241.8L257.5 242.1L257.5 290.2L246.8 284L197.8 249.2L197.8 217.5L199.2 206.5L209.2 198L221 191L227.8 187.2L228.4 187.3L229.1 187.4L229.7 187.5L230.3 187.5L231 187.4L231.6 187.4L232.1 187.3L232.6 187.2L233.1 187.1L233.5 186.9L234 186.8L234.5 186.6L235.2 186.2L235.8 185.8L236.5 185.4L237.1 184.9L237.7 184.3L238.2 183.7L238.8 183L239.2 182.3L239.6 181.5L240 180.6L240.3 179.8L240.4 178.9L240.6 177.9L240.6 177L240.6 176L240.4 175L240.2 174L239.8 173.1L239.4 172.1L238.8 171.3L238.2 170.4L237.5 169.7L236.7 169L235.9 168.4L235.3 168L234.6 167.6L233.9 167.3L233.2 167.1L232.5 166.9L231.7 166.8L230.9 166.7L230.1 166.7L229.4 166.7L228.6 166.8L227.8 167L227.1 167.2L226.1 167.5L225.2 168L224.3 168.5L223.5 169.1L222.8 169.8L222.1 170.6L221.5 171.4L221 172.2L220.6 173.1L220.3 174L220 175L219.9 176L219.8 176.8L219.8 177.7L219.9 178.5L220.1 179.3L220.3 180.2L220.6 181L218.8 183L197.5 193.5L198 123L199.2 109.5L200.2 105L224.8 118L226.4 133.1L225.3 133.4L224.3 133.9L223.4 134.5L222.6 135.1L221.8 135.9L221.1 136.7L220.5 137.5L220 138.3L219.6 139.2L219.3 140.1L219.1 141L219 141.9L218.9 142.6L218.9 143.2L218.9 143.8L219 144.4L219.1 145L219.2 145.6L219.4 146.3L219.7 147L220 147.7L220.3 148.3L220.7 148.9L221.2 149.5L221.8 150.3L222.5 150.9L223.3 151.5L224.1 152L225 152.5L225.9 152.8L226.9 153.2L228.1 153.4L229.2 153.4L230.3 153.4L231.4 153.2L232.5 152.9L233.1 152.7L233.7 152.5L234.2 152.2L234.8 151.9L235.3 151.5L235.8 151.1L236.5 150.5L237.2 149.8L237.8 149L238.3 148.2L238.7 147.4L239.1 146.5L239.4 145.5L239.6 144.5L239.7 143.4L239.7 142.4L239.6 141.4L239.4 140.4L234.2 130.5L233 113.2L198 94L198 32.2Z", "M80 56L80.8 83L117.5 103.2L123.8 110.8L118 114.8L98.2 125.8L93.2 123.8L30.2 82.2L40.2 76Z", "M169.8 88.5L170 100.8L169.2 126L132.8 148L100.8 165.5L100 140L101 128.5Z", "M28 87.2L44.2 96.2L96 128.2L94.5 165.5L86.5 161L27.2 124.5L27 91.8Z", "M47.8 202L93.5 211.5L92.8 255.8L47 244.8L47 206.5Z", "M41.2 248L93 263.5L92 296.8L40.2 284.8L40 254Z", "M48.2 162L94 171.2L93.8 208L47.2 198.8L47 168.8Z", "M4.5 191L43.5 201.8L43.2 244.5L4.5 233.8Z", "M169.2 171.8L169.5 189L169 205.8L167.8 212.5L132.2 235.5L132 216L133.2 192.2Z", "M3.8 150L34 157L43.2 160L44 179L43.2 198.2L3 187.8L3 154.5Z", "M129.8 194.8L128.8 238.5L99 255.5L98 242.8L98 212.8Z", "M170 130.2L169.8 165.8L134.2 187.5L133 181L133 152.2Z", "M137.8 237.5L138 248.2L138 263.5L137 268.8L104.8 290L100.2 291.2L101.2 260Z", "M130 157.2L129.5 190.2L100 207.5L99 197.2L99 172.5Z", "M30.2 130L39.8 135L49 142.2L44.5 154.8L23 150L11.2 142Z", "M129.2 31L137.2 35L147.8 42L128.8 52.8L123.8 50.8L108.2 41.2Z", "M84.2 32L98 39L102.5 42.2L103 56.2L102.2 65.5L84.5 54.8Z", "M124.5 55.2L126 71.2L125.5 77L120.8 76L106.2 67L106 51.5L106.2 46.8Z", "M131 6L142.5 17L127.2 26.8L121.5 24L111.8 13Z", "M107.2 71L114.8 75.2L124.8 82.2L124.5 103L106.2 93.5Z", "M170 36.2L170 58.2L151.8 67.5L151 46.5Z", "M150 18L154.2 20.2L167.2 29.8L151 39.8L133 27.2Z", "M149 74.8L148.2 95.8L131 105.5L130 98.8L130.2 84Z", "M84.2 58L93 63L102 69.8L103 74.8L102.5 91L84.8 80L83.8 65.2Z", "M170 65.5L169.8 82.8L151.2 90.2L151.8 72.5Z", "M106 18.8L123.8 29L106.5 38.8L98 34.8L89.8 28Z", "M253.1 232.3a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M222.5 177.1a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M220.0 42.6a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M281.3 190.4a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M282.6 120.9a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M252.6 76.1a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M221.6 143.0a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z", "M259.3 155.5a7.7 7.7 0 1 0 15.4 0a7.7 7.7 0 1 0-15.4 0Z"] };
+const SOFT = [0, 0.008, 0.02, 0.042]; // blur strengths, as a share of the letter size
 const FAMILY = "'Inter Tight', Inter, sans-serif";
 class Landing {
   pin = matchMedia('(min-height:530px) and (max-height:1699px) and (prefers-reduced-motion:no-preference)');
@@ -10,9 +11,11 @@ class Landing {
     { t: 'Learn', stem: 0, y: 0.36, a: -0.6, b: 0, c: 0.45, d: 1.15 },
     { t: 'Compete', stem: 3, y: 0.16, a: 1.1, b: 1.65, c: 2.1, d: 2.8 },
     { t: 'Discover', stem: 0, y: 0.36, a: 2.75, b: 3.2, c: 3.6, d: 4.3 },
-    { logo: true, a: 4.25, m: 5.45, c: 5.75, d: 6.43 }, // the logo turns to face you until m, then you pass through it
+    { logo: true, a: 4.25, m: 5.5, c: 5.1, d: 6.43 }, // the logo turns until m, and is already drawing you in from c
   ];
-  people0 = 6.88; people1 = 9.48; end = 10.33; skip = 1.53;
+  people0 = 6.88; people1 = 9.48; end = 10.33; skip = 4.58;
+  // Where each scene comes to rest, and how far you scroll before it is called: waiting, Learn, Compete, Discover, the team.
+  rests = [-0.75, 0.3, 1.95, 3.45]; cues = [-0.35, 0.35, 0.85, 1.35];
 
   start() {
     this.g = this.cards.map(() => 0); this.k = this.cards.map(() => 0); this.painted = this.cards.map(() => -1);
@@ -51,24 +54,24 @@ class Landing {
     if (pinned) {
       const b = this.trackEl.getBoundingClientRect(), vh = this.stageEl.offsetHeight;
       const raw = Math.max(-1, Math.min(this.end + 1 - this.skip, -b.top / vh)), was = this.scene || 0, jump = this.raw == null || Math.abs(raw - this.raw) > 2.5;
-      // From the last word to the team, scrolling only gives the cue. The logo then plays at its own pace, so slow or jerky scrolling cannot be seen in it.
+      // Scrolling only gives the cue. Each scene then plays on its own clock, so slow or jerky scrolling cannot be seen in it.
       this.raw = raw;
       let act = was;
-      if (act < 1 && raw > 3.72) act = 1;
-      if (act < 2 && raw > 4.6) act = 2;
-      if (act > 1 && raw < 4.35) act = 1;
-      if (act > 0 && raw < 3.55) act = 0;
+      while (act < 4 && raw > this.cues[act]) act++;
+      while (act > 0 && raw < this.cues[act - 1] - 0.16) act--;
       this.scene = act;
-      const goal = act === 0 ? raw : act === 1 ? 5.5 : Math.max(this.people0, raw + this.skip);
+      const goal = act < 4 ? this.rests[act] : Math.max(this.people0, raw + this.skip);
       if (act !== was) this.film = true;
-      // Catch up softly, so wheels, trackpads and touch all scrub at the same easy pace.
       if (this.u == null || jump) { this.u = goal; this.vel = 0; this.film = false; }
       if (this.film) {
-        const v = this.u, left = goal - v, far = Math.max(0, Math.abs(left) - 1.8);
-        const pace = (v < 4.3 ? 0.7 : v < 5.4 ? 0.55 : v < 5.75 ? 1.3 : 0.75) * (left < 0 ? 1.7 : 1) * (1 + 1.6 * far);
-        const want = Math.max(-pace, Math.min(pace, left * 4)) / 1000;
-        this.vel += (want - this.vel) * (1 - Math.exp(-dt / 170)); this.u += this.vel * dt;
-        if (Math.abs(goal - this.u) < 0.02) this.film = false;
+        const v = this.u, left = goal - v, at = this.rests.filter((r) => r <= v + 0.01).length - 1;
+        // Hurry a little only when someone has scrolled well ahead of what they are seeing.
+        const ahead = Math.max(0, act - at - 1) * (act < 4 || at < 2 ? 0.45 : 0) + (act === 4 ? Math.max(0, raw - 2.9) * 1.5 : 0);
+        const word = this.words.some((w) => w.t && v >= w.a && v < w.b);
+        const pace = (word ? 0.46 : v > 4.25 && v < 6.3 ? 0.66 : v > 6.3 ? 0.56 : 0.64) * (left < 0 ? 1.6 : 1) * Math.min(4, 1 + ahead);
+        const want = Math.max(-pace, Math.min(pace, left * 2.8)) / 1000;
+        this.vel += (want - this.vel) * (1 - Math.exp(-dt / 240)); this.u += this.vel * dt;
+        if (Math.abs(goal - this.u) < 0.004) this.film = false;
       } else {
         const w = 0.0125, x = this.u - goal, k = (this.vel + w * x) * dt, e = Math.exp(-w * dt);
         this.u = goal + (x + k) * e; this.vel = (this.vel - w * k) * e;
@@ -100,16 +103,16 @@ class Landing {
     this.uiEl.style.color = `rgb(${mix(24, 255)},${mix(14, 255)},${mix(10, 255)})`;
     this.uiEl.style.opacity = (out * come).toFixed(3); this.uiEl.style.visibility = out * come < 0.01 ? 'hidden' : 'visible';
     this.caps.forEach((el, i) => {
-      const w = this.words[i], o = Math.min(clamp((u - w.a - 0.2) / 0.2), 1 - clamp((u - w.c) / 0.16)) * (1 - white);
+      const w = this.words[i], o = sm(Math.min(clamp((u - w.a - 0.18) / 0.34), 1 - clamp((u - w.c + 0.06) / 0.24))) * (1 - white);
       el.style.opacity = o.toFixed(3); el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
-      el.style.transform = `translateY(${(u < w.b ? 26 * (1 - o) : -26 * (1 - o)).toFixed(1)}px)`;
+      el.style.transform = `translateY(${((u < w.b ? 16 : -10) * (1 - o)).toFixed(1)}px)`; el.style.filter = o > 0.01 && o < 0.99 ? `blur(${((1 - o) * 9).toFixed(1)}px)` : 'none';
     });
     this.uiEl.style.setProperty('--bar', cur === 1 ? 'currentColor' : '#ff8a3d');
     this.tabs.forEach((el, i) => {
       const w = this.words[i], n = this.words[i + 1], on = i === cur;
       if (el.getAttribute('aria-pressed') !== String(on)) el.setAttribute('aria-pressed', on);
       el.style.opacity = on ? 1 : 0.78;
-      el.style.setProperty('--fill', pinned ? clamp((u - w.a) / (n.a - w.a)).toFixed(3) : 1);
+      el.style.setProperty('--fill', pinned ? clamp((this.raw - this.cues[i]) / (this.cues[i + 1] - this.cues[i])).toFixed(3) : 1);
     });
 
     // The team wall fills the screen behind the letters, then settles to make room for its title.
@@ -172,6 +175,7 @@ class Landing {
   warm() {
     const jobs = [];
     for (let i = 0; i < this.cards.length; i++) for (let j = 0; j < 5; j++) jobs.push(() => this.stagesOf(i, j));
+    for (let k = 0; k < 3; k++) jobs.unshift(() => { if (!this.metrics) this.measure(); this.softLetters(k); });
     if (this.pin.matches) [0.3, 0.8, 1.5, 1.9, 2.45, 3.35, 3.95, 4.7, 5.2, 5.6, 6].forEach((u) => jobs.unshift(() => { if (this.u != null && this.u < -0.7) this.drawWords(u, performance.now(), false, 0); }));
     jobs.unshift(...[...this.railEl.querySelectorAll('img')].map((im) => () => { if (im.decode) im.decode().catch(() => {}); }));
     const next = () => { const job = jobs.shift(); if (!job || !this.cvEl) return; job(); this.warmer = setTimeout(next, 24); };
@@ -189,6 +193,24 @@ class Landing {
       if (e <= s) { s = 50; e = 70; }
       return { xs, width, x: xs[w.stem] + ((s + e) / 2 - 40) / px, thick: (e - s) / px };
     });
+  }
+  // Every letter blurred once, small, at a few strengths. Blending between them looks like a live blur and costs almost nothing.
+  softLetters(k) {
+    const all = (this.soft = this.soft && this.softFor === this.metrics ? this.soft : []); this.softFor = this.metrics;
+    if (all[k]) return all[k];
+    const em = 120, pad = 30, w = this.words[k];
+    return (all[k] = [...w.t].map((ch) => {
+      const W = Math.ceil(em * 0.95) + pad * 2, H = Math.ceil(em * 1.1) + pad * 2, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
+      c.width = W; c.height = H; g.font = `500 ${em}px ${FAMILY}`; g.fillText(ch, pad, pad + em * 0.82);
+      const src = g.getImageData(0, 0, W, H);
+      return SOFT.slice(1).map((r) => {
+        let a = Float32Array.from({ length: W * H }, (_, i) => src.data[i * 4 + 3]);
+        const n = Math.max(1, Math.round(r * em)), run = (len, count, step, jump) => { const b = new Float32Array(W * H); for (let j = 0; j < count; j++) { let sum = 0; for (let i = -n; i < len; i++) { if (i + n < len) sum += a[j * jump + (i + n) * step]; if (i - n - 1 >= 0) sum -= a[j * jump + (i - n - 1) * step]; if (i >= 0) b[j * jump + i * step] = sum / (2 * n + 1); } } a = b; };
+        for (let pass = 0; pass < 3; pass++) { run(W, H, 1, W); run(H, W, W, 1); }
+        const o = document.createElement('canvas'), t = o.getContext('2d'), d = t.createImageData(W, H); o.width = W; o.height = H;
+        for (let i = 0; i < W * H; i++) d.data[i * 4 + 3] = a[i]; t.putImageData(d, 0, 0); return o;
+      });
+    }));
   }
   // Each word is filled with the colour you are about to enter: orange, then plum, then peach.
   tint() {
@@ -326,11 +348,11 @@ class Landing {
   // Where the logo is, how large, and which way it faces.
   pose(W, H, p, q, time) {
     const cl = (v) => Math.min(1, Math.max(0, v)), sm = (v) => { v = cl(v); return v * v * (3 - 2 * v); };
-    const s = Math.min((0.62 * H) / 306, (0.7 * W) / 342), full = (1.35 * Math.hypot(W, H)) / 2 / (MARK.r * s), zoom = Math.exp(Math.log(full) * Math.pow(q, 1.35));
+    const s = Math.min((0.62 * H) / 306, (0.7 * W) / 342), full = (1.35 * Math.hypot(W, H)) / 2 / (MARK.r * s), zoom = Math.exp(Math.log(full) * Math.pow(q, 1.7));
     const e = sm(q), near = 1 - Math.pow(1 - cl(p), 2.6), live = sm((p - 0.7) / 0.3) * (1 - sm(q * 5));
     // One turn, slowing all the way; afterwards it only breathes.
     const ry = -5.2 * (1 - near) + 0.15 * Math.sin(time * 0.75) * live, rx = 0.42 * (1 - near) + 0.06 * Math.sin(time * 0.55 + 1) * live;
-    const size = s * zoom * (0.34 + 0.66 * near), fx = W / 2 + (MARK.x - 171) * s, fy = H / 2 + (MARK.y - 153) * s;
+    const big = s * (0.34 + 0.66 * near), size = big * zoom, fx = W / 2 + (MARK.x - 171) * big, fy = H / 2 + (MARK.y - 153) * big;
     // The point you fly towards drifts to the middle of the screen.
     const px = q > 0 ? fx + (W / 2 - fx) * e - (MARK.x - 171) * size : W / 2, py = q > 0 ? fy + (H / 2 - fy) * e - (MARK.y - 153) * size : H / 2;
     return { s, ry, rx, size, px, py, done: zoom >= full / 1.2 };
@@ -432,12 +454,19 @@ class Landing {
       c.translate(cx, cy); c.scale(zoom, zoom); c.translate(-px, -py);
       c.translate(W / 2, base - 0.36 * fs); c.scale(breathe, breathe); c.translate(-W / 2, -(base - 0.36 * fs));
       c.font = `500 ${fs}px ${FAMILY}`; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+      // Each letter comes into focus and settles, one just after the other.
       const line = (dy, late, alpha) => {
         if (alpha <= 0.003) return;
         c.save(); c.globalAlpha = alpha;
-        if (rise < 1) { c.beginPath(); c.rect(x0 - fs, base + dy - 0.86 * fs, W + 2 * fs, 1.13 * fs); c.clip(); }
-        const n = w.t.length;
-        for (let i = 0; i < n; i++) { const r = clamp(rise * 1.85 - (i / n) * 0.75 - late), o = 1 - Math.pow(1 - Math.pow(r, 1.45), 3); const left = cx + (x0 + m.xs[i] * fs - px) * zoom, right = cx + (x0 + (i + 1 < n ? m.xs[i + 1] : m.width) * fs + 0.08 * fs - px) * zoom; if (r > 0 && right > -40 && left < W + 40) c.fillText(w.t[i], x0 + m.xs[i] * fs, base + dy + (1 - o) * 1.2 * fs); }
+        const n = w.t.length, blurred = rise < 1 ? this.softLetters(k) : null;
+        for (let i = 0; i < n; i++) { const r = clamp(rise * 1.75 - (i / n) * 0.65 - late), o = 1 - Math.pow(1 - r, 2.6), soft = (1 - o) * 3; const left = cx + (x0 + m.xs[i] * fs - px) * zoom, right = cx + (x0 + (i + 1 < n ? m.xs[i + 1] : m.width) * fs + 0.08 * fs - px) * zoom; if (r > 0 && right > -40 && left < W + 40) { c.globalAlpha = alpha * sm(r * 1.25); const x = x0 + m.xs[i] * fs, y = base + dy + (1 - o) * 0.13 * fs, a = c.globalAlpha;
+          if (soft < 0.01) c.fillText(w.t[i], x, y);
+          else {
+            const j = Math.min(2, Math.floor(soft)), f = soft - j, z = fs / 120;
+            c.globalCompositeOperation = 'lighter';
+            [[j, 1 - f], [j + 1, f]].forEach(([n, part]) => { if (part < 0.01) return; c.globalAlpha = a * part; if (!n) c.fillText(w.t[i], x, y); else { const im = blurred[i][n - 1]; c.drawImage(im, x - 30 * z, y - (30 + 120 * 0.82) * z, im.width * z, im.height * z); } });
+            c.globalCompositeOperation = 'source-over';
+          } } }
         c.restore();
       };
       // On tall phone screens the word repeats above and below, so it still fills the view.
@@ -727,7 +756,7 @@ class Landing {
     click('toggleMenu', () => setMenu(menu.hidden)); click('closeMenu', () => setMenu(false));
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } });
     click('prev', () => this.slide(-1)); click('next', () => this.slide(1));
-    for (let n = 0; n < 3; n++) click('go' + n, () => { if (this.pin.matches) this.goTo(this.words[n].b + 0.15); else { this.hold = n; this.kick(); } });
+    for (let n = 0; n < 3; n++) click('go' + n, () => { if (this.pin.matches) this.goTo([0.05, 0.6, 1.1][n]); else { this.hold = n; this.kick(); } });
 
     const look = (n) => { this.hover = n; this.hoverU = this.u; if (this.quiet.matches) this.kick(); };
     this.cards.forEach((el, n) => {
