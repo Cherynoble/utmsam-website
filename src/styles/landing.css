@@ -213,10 +213,10 @@ button {
 }
 @media (min-height:530px) and (max-height:1699px) and (prefers-reduced-motion:no-preference) {
   #programs {
-    height: 1253svh;
+    height: 1430svh;
   }
   #team {
-    top: 808svh;
+    top: 985svh;
   }
   .stage {
     position: sticky!important;

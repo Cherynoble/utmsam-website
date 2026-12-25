@@ -11,13 +11,13 @@ class Landing {
     { t: 'Learn', stem: 0, y: 0.36, a: -0.6, b: 0, c: 0.45, d: 1.15 },
     { t: 'Compete', says: true, stem: 3, y: 0.16, a: 1.1, b: 1.65, c: 2.1, d: 2.8 },
     { t: 'Discover', stem: 0, y: 0.36, a: 2.75, b: 3.2, c: 3.6, d: 4.3 },
-    { logo: true, a: 4.25, m: 5.5, c: 5.1, d: 6.43 }, // the logo turns until m, and is already drawing you in from c
+    { logo: true, a: 4.25, m: 5.5, c: 5.42, d: 6.43 }, // the logo turns with your scroll until it faces you, then draws you in from c
   ];
-  people0 = 6.88; people1 = 9.48; end = 10.33; skip = -1.2;
-  // Compete stops at `hold` for `talk` screens while it turns into a few words about the competitions. Past `cue`, the logo and the team play on their own.
-  hold1 = 2.05; talk = 3.4; cue = 7.12;
+  people0 = 6.88; people1 = 9.48; end = 10.33; skip = -2.97; face = 5.42;
+  // Compete stops at `hold` for `talk` screens while it turns into a few words about the competitions. Past `cue` you are inside the logo, and it carries you on to the team.
+  hold1 = 2.05; talk = 3.4; cue = 8.9;
   // Where each entry in the list begins, in screens scrolled.
-  cues = [-0.35, 1.1, 6.15, 7.12];
+  cues = [-0.35, 1.1, 6.15, 7.4];
   told = ['At HedgeHunt, you follow a trail of puzzles', 'across campus. At EmberHacks, you have', 'eight hours to build something that works.'];
   toldTall = ['At HedgeHunt, your', 'team follows a trail of', 'puzzles across campus.', 'At EmberHacks, you', 'have eight hours to build', 'something that works.'];
 
@@ -52,9 +52,9 @@ class Landing {
   }
 
   /* ---------- the journey ---------- */
-  // How fast the logo sequence plays at each point: quick through the D, easy while the logo turns, quick through the logo, then a soft landing.
+  // How fast the last step plays at each point: quick through the logo, then a soft landing.
   speed(u) {
-    const k = [[3.6, 1.2], [4.05, 1.5], [4.45, 0.85], [5, 0.85], [5.45, 1.2], [6, 1.6], [6.45, 1.2], [6.9, 0.8]];
+    const k = [[5.45, 1.45], [6, 1.7], [6.45, 1.2], [6.9, 0.8]];
     if (u <= k[0][0]) return k[0][1];
     for (let i = 1; i < k.length; i++) if (u < k[i][0]) { const t = (u - k[i - 1][0]) / (k[i][0] - k[i - 1][0]); return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * t * t * (3 - 2 * t); }
     return k[k.length - 1][1];
@@ -65,13 +65,18 @@ class Landing {
     if (pinned) {
       const b = this.trackEl.getBoundingClientRect(), vh = this.stageEl.offsetHeight;
       const raw = Math.max(-1, Math.min(this.end + 1 - this.skip, -b.top / vh)), was = this.scene || 0, jump = this.raw == null || Math.abs(raw - this.raw) > 2.5;
-      // The words follow your scroll. From Discover on, scrolling only gives the cue: the logo and the team play at their own pace.
+      // The words and the logo follow your scroll. Only the last step, through the logo to the team, plays on its own.
+      if (this.raw == null || Math.abs(raw - this.raw) > 0.0004) { this.dir = this.raw == null || raw > this.raw ? 1 : -1; this.movedAt = now; }
       this.raw = raw;
       let act = was;
       if (!act && raw > this.cue) act = 1; else if (act && raw < this.cue - 0.2) act = 0;
       this.scene = act;
       const goal = act ? Math.max(this.people0, raw + this.skip) : raw < this.hold1 ? raw : Math.max(this.hold1, raw - this.talk);
       const sayGoal = clamp((raw - this.hold1) / this.talk);
+      // Stop partway through the turn and it finishes by itself, so the logo is never left edge-on.
+      if (!act && !this.glide && !this.touching && now - this.movedAt > 420 && goal > 4.28 && Math.abs(goal - this.face) > 0.03) {
+        const to = this.dir < 0 && goal < 4.85 ? 3.45 : this.face; this.movedAt = now; this.glideTo(scrollY + (to - goal) * vh, 420);
+      }
       if (act !== was) this.film = true;
       if (this.u == null || jump) { this.u = goal; this.vel = 0; this.film = false; this.say = sayGoal; }
       this.say += (sayGoal - this.say) * (1 - Math.exp(-dt / 130)); if (Math.abs(sayGoal - this.say) < 0.0005) this.say = sayGoal;
@@ -685,6 +690,7 @@ class Landing {
       e.preventDefault();
       this.glideTo(from + dy);
     }, { passive: false });
+    on(window, 'touchstart', () => { this.touching = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach((t) => on(window, t, (e) => { this.touching = e.touches.length > 0; this.movedAt = performance.now(); }, { passive: true }));
     ['pointerdown', 'touchstart', 'keydown', 'resize', 'pagehide'].forEach((t) => on(window, t, stop, { passive: true, capture: true }));
   }
   goTo(u) { this.glideTo(this.trackEl.getBoundingClientRect().top + scrollY + u * this.stageEl.offsetHeight, 260); }
