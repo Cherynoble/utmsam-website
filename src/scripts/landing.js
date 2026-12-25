@@ -34,6 +34,7 @@ class Landing {
     on(this.quiet, 'change', () => this.kick()); on(this.pin, 'change', () => this.kick()); on(window, 'resize', () => this.kick());
     this.smoothWheel(on);
     this.lean(on);
+    this.links(on); this.drops(on);
     this.reveals();
     this.loop(this.t0);
     this.warm();
@@ -681,8 +682,10 @@ class Landing {
     this.glide = requestAnimationFrame(step);
   }
   smoothWheel(on) {
-    const stop = () => { cancelAnimationFrame(this.glide); this.glide = 0; };
+    const stop = () => { cancelAnimationFrame(this.glide); this.glide = 0; this.riding = false; };
     on(window, 'wheel', (e) => {
+      // The last breath of a trackpad swipe should not cut a ride short, but a real scroll takes over.
+      if (this.riding) { if (Math.abs(e.deltaY) < 4 && e.cancelable) { e.preventDefault(); return; } stop(); }
       if (!this.pin.matches || e.defaultPrevented || !e.cancelable || e.ctrlKey || e.shiftKey || e.metaKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return stop();
       // Small pixel steps come from a trackpad, which already has its own momentum.
       if (!this.glide && e.deltaMode === 0 && Math.abs(e.deltaY) < 40) return;
@@ -694,7 +697,55 @@ class Landing {
     on(window, 'touchstart', () => { this.touching = true; }, { passive: true }); ['touchend', 'touchcancel'].forEach((t) => on(window, t, (e) => { this.touching = e.touches.length > 0; this.movedAt = performance.now(); }, { passive: true }));
     ['pointerdown', 'touchstart', 'keydown', 'resize', 'pagehide'].forEach((t) => on(window, t, stop, { passive: true, capture: true }));
   }
-  goTo(u) { this.glideTo(this.trackEl.getBoundingClientRect().top + scrollY + u * this.stageEl.offsetHeight, 260); }
+  goTo(u) { this.ride(this.trackEl.getBoundingClientRect().top + scrollY + u * this.stageEl.offsetHeight); }
+  // A longer trip, for links: it gathers speed, covers the distance quickly, then takes its time arriving.
+  ride(y, then) {
+    cancelAnimationFrame(this.glide); this.glide = 0;
+    const from = scrollY, to = Math.max(0, Math.min(document.scrollingElement.scrollHeight - innerHeight, y)), far = Math.abs(to - from) / innerHeight;
+    if (this.quiet.matches || far < 0.01) { window.scrollTo({ top: to, behavior: 'instant' }); if (then) then(); return; }
+    const ms = Math.min(2600, 750 + 540 * Math.sqrt(far)); let t0 = 0; this.riding = true;
+    const step = (now) => {
+      t0 = t0 || now - 8; const t = Math.min(1, (now - t0) / ms), p = 1 - Math.pow(1 - t, 3) * (1 + 3 * t);
+      window.scrollTo({ top: from + (to - from) * p, behavior: 'instant' });
+      this.glide = t < 1 ? requestAnimationFrame(step) : 0;
+      if (t >= 1) { this.riding = false; if (then) then(); }
+    };
+    this.glide = requestAnimationFrame(step);
+  }
+  // Links to a place on this page ride there instead of jumping.
+  links(on) {
+    on(this.rootEl, 'click', (e) => {
+      const a = e.target.closest('a[href^="#"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const id = a.getAttribute('href').slice(1), el = id === 'top' ? this.rootEl : this.rootEl.querySelector('#' + id); if (!el) return;
+      e.preventDefault(); history.pushState(null, '', '#' + id);
+      let y = id === 'top' ? 0 : el.getBoundingClientRect().top + scrollY;
+      if (id === 'programs' && this.pin.matches) y += 0.2 * this.stageEl.offsetHeight;
+      // The keyboard carries on from where you land.
+      const land = id === 'team' ? this.rootEl.querySelector('.crew') : el;
+      this.ride(y, () => { land.setAttribute('tabindex', '-1'); land.focus({ preventScroll: true }); });
+    });
+  }
+  // The drop-downs open under a mouse, a click or the keyboard, one at a time.
+  drops(on) {
+    const all = [...this.rootEl.querySelectorAll('.drop')];
+    const set = (el, open) => { clearTimeout(el.wait); el.hovered = false; if (open) all.forEach((o) => { if (o !== el) set(o, false); }); el.classList.toggle('open', open); el.firstElementChild.setAttribute('aria-expanded', open); };
+    all.forEach((el) => {
+      const button = el.firstElementChild, items = [...el.querySelectorAll('a')], isOpen = () => el.classList.contains('open');
+      on(el, 'pointerenter', (e) => { if (e.pointerType !== 'mouse') return; clearTimeout(el.wait); if (!isOpen()) { set(el, true); el.hovered = true; } });
+      on(el, 'pointerleave', (e) => { if (e.pointerType === 'mouse') el.wait = setTimeout(() => set(el, false), 240); });
+      // The mouse has already opened it, so the first click keeps it open.
+      on(button, 'click', () => { if (el.hovered) el.hovered = false; else set(el, !isOpen()); });
+      items.forEach((a) => on(a, 'click', () => set(el, false)));
+      on(el, 'focusout', (e) => { if (!el.contains(e.relatedTarget)) set(el, false); });
+      on(el, 'keydown', (e) => {
+        if (e.key === 'Escape' && isOpen()) { button.focus(); set(el, false); }
+        if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+        e.preventDefault(); if (!isOpen()) set(el, true);
+        const n = items.indexOf(document.activeElement) + (e.key === 'ArrowDown' ? 1 : -1); (n < 0 ? button : items[Math.min(n, items.length - 1)]).focus();
+      });
+    });
+    on(document, 'pointerdown', (e) => all.forEach((el) => { if (!el.contains(e.target)) set(el, false); }));
+  }
 
   /* ---------- entrances, carried over from the original site ---------- */
   reveals() {
@@ -849,8 +900,13 @@ class Landing {
     this.cards = [...root.querySelectorAll('[data-card]')]; this.els = this.cards.map((el) => el.querySelector('canvas'));
 
     const menu = get('menu'), burger = root.querySelector('.burger');
-    const setMenu = (open) => { menu.hidden = !open; burger.setAttribute('aria-expanded', open); };
-    click('toggleMenu', () => setMenu(menu.hidden)); click('closeMenu', () => setMenu(false));
+    const setMenu = (open) => {
+      burger.setAttribute('aria-expanded', open); if (this.shut) this.shut.cancel();
+      if (open || menu.hidden || this.quiet.matches) { menu.hidden = !open; return; }
+      this.shut = menu.animate({ clipPath: ['inset(0)', 'inset(0 0 100% 0)'] }, { duration: 450, easing: 'cubic-bezier(.5,0,.2,1)' });
+      this.shut.onfinish = () => { menu.hidden = true; };
+    };
+    click('toggleMenu', () => setMenu(burger.getAttribute('aria-expanded') !== 'true')); click('closeMenu', () => setMenu(false));
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } });
     click('prev', () => this.slide(-1)); click('next', () => this.slide(1));
     for (let n = 0; n < 3; n++) click('go' + n, () => { if (this.pin.matches) this.goTo([0.2, 1.8, 6.85][n]); else { this.hold = n; this.kick(); } });
