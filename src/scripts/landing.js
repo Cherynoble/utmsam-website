@@ -117,9 +117,9 @@ class Landing {
 
     // Captions and the list on the right.
     let cur = 0; this.words.forEach((w, i) => { if (i < 3 && u >= w.a) cur = i; });
-    const L = clamp((u - 2.35) / 0.2) * (1 - white), out = (pinned ? 1 - clamp((u - 3.9) / 0.35) : 1) * Math.max(1 - clamp((u - 0.5) / 0.14), clamp((u - 0.98) / 0.16)) * Math.max(1 - clamp((u - 2.15) / 0.14), clamp((u - 2.63) / 0.16)), come = clamp((u + 0.35) / 0.3);
+    const L = 1, out = (pinned ? 1 - clamp((u - 3.9) / 0.35) : 1) * Math.max(1 - clamp((u - 0.5) / 0.14), clamp((u - 0.98) / 0.16)) * Math.max(1 - clamp((u - 2.15) / 0.14), clamp((u - 2.63) / 0.16)), come = clamp((u + 0.35) / 0.3);
     const mix = (a, b) => Math.round(a + (b - a) * L);
-    this.uiEl.style.color = `rgb(${mix(24, 255)},${mix(14, 255)},${mix(10, 255)})`;
+    this.uiEl.style.color = `rgb(${mix(23, 243)},${mix(22, 241)},${mix(47, 235)})`;
     this.uiEl.style.opacity = (out * come).toFixed(3); this.uiEl.style.visibility = out * come < 0.01 ? 'hidden' : 'visible';
     this.caps.forEach((el, i) => {
       const w = this.words[i], o = sm(Math.min(clamp((u - w.a - 0.18) / 0.34), 1 - clamp((u - w.c + 0.06) / 0.24))) * (1 - white);
@@ -127,7 +127,7 @@ class Landing {
       el.style.transform = `translateY(${((u < w.b ? 16 : -10) * (1 - o)).toFixed(1)}px)`; el.style.filter = o > 0.01 && o < 0.99 ? `blur(${((1 - o) * 9).toFixed(1)}px)` : 'none';
     });
     const quiet = 1 - sm(this.say / 0.1); [...this.caps[1].children].slice(0, 2).forEach((el) => { el.style.opacity = quiet.toFixed(3); });
-    this.uiEl.style.setProperty('--bar', cur === 1 ? 'currentColor' : '#ff8a3d');
+    this.uiEl.style.setProperty('--bar', cur === 1 ? 'currentColor' : '#b0a6f4');
     this.tabs.forEach((el, i) => {
       const w = this.words[i], n = this.words[i + 1], on = i === cur;
       if (el.getAttribute('aria-pressed') !== String(on)) el.setAttribute('aria-pressed', on);
@@ -241,14 +241,15 @@ class Landing {
     };
     // Keep only light and dark from the picture, then run it from one colour to another.
     const map = (dark, light, flat) => (fill) => { fill('saturation', '#808080'); if (flat) { const n = Math.round(255 * flat).toString(16).padStart(2, '0'); fill('source-over', '#808080' + n); } fill('multiply', light); fill('lighten', dark); fill('screen', dark + '66'); };
-    this.arts = [map('#d9480c', '#ffa468', 0.25), map('#2b0a26', '#a4487c', 0.3), map('#f3ae88', '#fff0e2', 0)].map((p, i) => make(this.imgs[i], p));
-    // Learn keeps its deeper orange until you fly into it.
-    this.lifted = [make(this.imgs[0], (fill) => fill('multiply', '#ffb488')), this.arts[1], this.arts[2]];
+    const tint = (lo, hi, flat) => (fill) => { const v = (h) => [1, 3, 5].map((n) => parseInt(h.slice(n, n + 2), 16)), a = v(lo), b = v(hi); fill('saturation', '#808080'); fill('source-over', '#808080' + Math.round(255 * flat).toString(16).padStart(2, '0')); fill('multiply', `rgb(${b.map((x, n) => x - a[n])})`); fill('lighter', lo); };
+    this.arts = [tint('#110d30', '#4a3798', 0.12), tint('#070a2c', '#2850c8', 0.1), tint('#0a0920', '#241d58', 0.12)].map((p, i) => make(this.imgs[i], p));
+    // The words glow on their own until you fly into them.
+    this.lifted = [tint('#8a78e6', '#ece6ff', 0.12), tint('#7cc4e4', '#f2fbff', 0.2), tint('#b9b2ea', '#fcfaff', 0.12)].map((p, i) => make(this.imgs[i], p));
   }
   // One artwork, drifting slowly. rib 1 = seen through fluted glass, 0 = clear.
   art(g, i, W, H, time, near, rib, set, alpha) {
     const a = (set || this.arts)[i], see = alpha == null ? 1 : alpha;
-    if (see <= 0) return; if (!a) { g.fillStyle = ['#ee6a26', '#4a1740', '#ffdcc4'][i]; g.fillRect(0, 0, W, H); return; }
+    if (see <= 0) return; if (!a) { g.fillStyle = ['#2c2166', '#142a7c', '#1c1748'][i]; g.fillRect(0, 0, W, H); return; }
     const k = Math.max(W / a.width, H / a.height) * near, w = a.width * k, h = a.height * k;
     const ox = (W - w) / 2 + Math.sin(time * 0.13 + i) * (w - W) * 0.4, oy = (H - h) / 2 + Math.cos(time * 0.17 + i * 2) * (h - H) * 0.4;
     g.globalAlpha = see;
@@ -261,7 +262,7 @@ class Landing {
       const cx = (j + 0.5) * rw, sw = (rw * m) / k; let sx = (cx - ox) / k - sw / 2; sx = Math.max(0, Math.min(a.width - sw, sx));
       g.drawImage(a, sx, -oy / k, sw, H / k, j * rw, 0, rw + 0.6, H);
     }
-    if (!this.flute) { const c = document.createElement('canvas'); c.width = 64; c.height = 1; const f = c.getContext('2d'), l = f.createLinearGradient(0, 0, 64, 0); l.addColorStop(0, '#ffffff66'); l.addColorStop(0.18, '#ffffff14'); l.addColorStop(0.6, '#00000000'); l.addColorStop(1, '#00000059'); f.fillStyle = l; f.fillRect(0, 0, 64, 1); this.flute = c; }
+    if (!this.flute) { const c = document.createElement('canvas'); c.width = 64; c.height = 1; const f = c.getContext('2d'), l = f.createLinearGradient(0, 0, 64, 0); l.addColorStop(0, '#f3f1eb66'); l.addColorStop(0.18, '#f3f1eb14'); l.addColorStop(0.6, '#00000000'); l.addColorStop(1, '#00000059'); f.fillStyle = l; f.fillRect(0, 0, 64, 1); this.flute = c; }
     g.globalAlpha = rib; for (let j = 0; j < n; j++) g.drawImage(this.flute, 0, 0, 64, 1, j * rw, 0, rw, H);
     out.globalAlpha = see; out.drawImage(sheet, 0, 0, W, H); out.globalAlpha = 1;
   }
@@ -305,9 +306,9 @@ class Landing {
       }`, `precision highp float;
       varying vec2 at;varying float lit;varying float face;uniform vec4 glow;
       void main(){
-        if(face>1.5){float e=.62*glow.w;gl_FragColor=vec4(vec3(1.,.886,.769)*e,e);return;}
-        if(face>.5){float v=(dot(at,vec2(.62,.78))-glow.x)/glow.y,a=max(0.,1.-abs(v))*.34*glow.w;gl_FragColor=vec4(vec3(1.,.933,.839)*a,a);return;}
-        vec3 c=lit<.5?mix(vec3(.259,.055,.047),vec3(.745,.243,.078),lit*2.):mix(vec3(.745,.243,.078),vec3(.98,.627,.376),lit*2.-1.);
+        if(face>1.5){float e=.62*glow.w;gl_FragColor=vec4(vec3(.953,.945,.922)*e,e);return;}
+        if(face>.5){float v=(dot(at,vec2(.62,.78))-glow.x)/glow.y,a=max(0.,1.-abs(v))*.34*glow.w;gl_FragColor=vec4(vec3(.9,.95,1.)*a,a);return;}
+        vec3 c=lit<.5?mix(vec3(.13,.11,.38),vec3(.36,.36,.9),lit*2.):mix(vec3(.36,.36,.9),vec3(.76,.84,1.),lit*2.-1.);
         gl_FragColor=vec4(c,1.);
       }`);
     if (!back || !body) return null;
@@ -411,7 +412,7 @@ class Landing {
       // Only the big circuit half can hide its own walls; the small blocks can go shade by shade.
       if (n > 40) list.sort((a, b) => b[0] - a[0]); else list.sort((a, b) => a[5] - b[5]);
       // Neighbouring walls of the same shade go down in one stroke of the brush.
-      const flush = (lit) => { const m = (v, w, h) => Math.round(lit < 0.5 ? v + (w - v) * lit * 2 : w + (h - w) * (lit * 2 - 1)); g.fillStyle = `rgb(${m(66, 190, 250)},${m(14, 62, 160)},${m(12, 20, 96)})`; g.fill(); };
+      const flush = (lit) => { const m = (v, w, h) => Math.round(lit < 0.5 ? v + (w - v) * lit * 2 : w + (h - w) * (lit * 2 - 1)); g.fillStyle = `rgb(${m(33, 92, 194)},${m(28, 92, 214)},${m(97, 230, 255)})`; g.fill(); };
       let shade = -1;
       for (const [, a, b, c, d, l] of list) {
         const lit = Math.round(l * 11) / 11; if (lit !== shade) { if (shade >= 0) flush(shade); g.beginPath(); shade = lit; }
@@ -428,11 +429,11 @@ class Landing {
       // A band of light slides over the glass as it turns, and the edge catches it.
       const see = 1 - sm(q * 2.2); if (see <= 0.01) return;
       g.globalAlpha = see; g.fillStyle = this.sheen; g.fill();
-      g.strokeStyle = 'rgba(255,226,196,.62)'; g.lineWidth = Math.max(0.8, 1.1 * s * 0.6); g.stroke();
+      g.strokeStyle = 'rgba(243,241,235,.62)'; g.lineWidth = Math.max(0.8, 1.1 * s * 0.6); g.stroke();
     };
     const R = 200 * size, slide = Math.sin(ry * 1.0 + 0.5) * R * 1.5;
     this.sheen = g.createLinearGradient(px - R + slide, py - R, px + R * 0.6 + slide, py + R);
-    [[0, 0], [0.34, 0], [0.5, 0.34], [0.66, 0], [1, 0]].forEach(([a, b]) => this.sheen.addColorStop(a, `rgba(255,238,214,${b})`));
+    [[0, 0], [0.34, 0], [0.5, 0.34], [0.66, 0], [1, 0]].forEach(([a, b]) => this.sheen.addColorStop(a, `rgba(230,242,255,${b})`));
     for (const o of parts) { walls(o); if (!hold) face([o]); }
     if (hold) face(parts);
     g.globalAlpha = 1;
@@ -479,7 +480,7 @@ class Landing {
     const ways = [[-0.105, -0.12, 0.04], [0.085, -0.135, 0.05], [0.145, 0.03, 0.045], [-0.045, 0.145, 0.05], [-0.14, -0.015, 0.05], [0.05, 0.15, 0.04], [-0.02, -0.15, 0.05], [0.14, -0.05, 0.05]]; // clear of the list and the link in the lower corners
     for (let i = this.shots.length - 1; i >= 0; i--) {
       const s = this.shots[i], im = s.im, t = (say - 0.1 - i * 0.082) / 0.46 + q * 0.7; if (t <= 0 || t > 1.15 || !im.complete || !im.naturalWidth) continue;
-      if (!s.far) { const c = document.createElement('canvas'), z = 40 / im.naturalWidth; c.width = 40; c.height = Math.round(im.naturalHeight * z); const f = c.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(im, 0, 0, c.width, c.height); f.globalCompositeOperation = 'saturation'; f.fillStyle = '#808080'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'screen'; f.fillStyle = '#d8602c'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'multiply'; f.fillStyle = '#ffc79c'; f.fillRect(0, 0, 40, c.height); s.far = c; }
+      if (!s.far) { const c = document.createElement('canvas'), z = 40 / im.naturalWidth; c.width = 40; c.height = Math.round(im.naturalHeight * z); const f = c.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(im, 0, 0, c.width, c.height); f.globalCompositeOperation = 'saturation'; f.fillStyle = '#808080'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'screen'; f.fillStyle = '#241c5c'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'multiply'; f.fillStyle = '#9a8ce0'; f.fillRect(0, 0, 40, c.height); s.far = c; }
       const [dx, dy, w0] = ways[i % ways.length], k = Math.pow(tall ? 14 : 20, t), pw = (tall ? 2.1 : 1) * w0 * W * k, ph = (pw * im.naturalHeight) / im.naturalWidth;
       const x = W / 2 + dx * (tall ? 1.7 : 1) * W * k, y = T.mid + dy * (tall ? 0.8 : 1) * H * k;
       if (x + pw / 2 < 0 || x - pw / 2 > W || y + ph / 2 < 0 || y - ph / 2 > H) continue;
@@ -520,7 +521,7 @@ class Landing {
     const drawn = q < 1 && u >= w.a, covered = zoom >= full / 1.12;
 
     // The world you are in.
-    if (k === 0) { g.fillStyle = '#fdfdfc'; g.fillRect(0, 0, W, H); }
+    if (k === 0) { g.fillStyle = '#17162f'; g.fillRect(0, 0, W, H); }
     else this.art(g, k - 1, W, H, time, 1.12, 0);
     if (told && q < 1) this.photos(g, W, H, told, say, q);
     if (!drawn && q < 1) return;
@@ -571,15 +572,15 @@ class Landing {
       if (told) this.tell(c, told, say, W, H, through ? zoom : 1, sm(q * 1.5));
       // Paint the next world only where the letters are.
       c.globalCompositeOperation = 'source-atop';
-      const near = 1.12 + 0.3 * (1 - sm(q)), rib = told ? 1 - sm(say / 0.17) : 1 - sm(q * 1.25), plain = k ? 1 : sm(q * 1.4);
+      const near = 1.12 + 0.3 * (1 - sm(q)), rib = told ? 1 - sm(say / 0.17) : 1 - sm(q * 1.25), plain = sm((q - 0.2) / 0.5);
       if (plain < 1) this.art(c, k, W, H, time, near, rib, this.lifted, 1);
       this.art(c, k, W, H, time, near, rib, this.arts, plain);
-      // Small type needs one dark, even colour. It opens up into the next world as you fly in.
-      if (told) { c.globalAlpha = sm((say - 0.07) / 0.1) * (1 - sm((q - 0.25) / 0.4)); c.fillStyle = '#2b0a26'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
+      // Small type needs one light, even colour. It opens up into the next world as you fly in.
+      if (told) { c.globalAlpha = sm((say - 0.07) / 0.1) * (1 - sm((q - 0.25) / 0.4)); c.fillStyle = '#efecfa'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
       c.globalCompositeOperation = 'source-over';
       g.drawImage(this.ink, 0, 0, W, H);
     }
-    if (white > 0) { g.fillStyle = `rgba(253,253,252,${white})`; g.fillRect(0, 0, W, H); }
+    if (white > 0) { g.fillStyle = `rgba(23,22,47,${white})`; g.fillRect(0, 0, W, H); }
   }
 
   /* ---------- light between sections ---------- */
@@ -737,7 +738,7 @@ class Landing {
     });
     const longest = (path) => Math.max(...path.getAttribute('d').split(/(?=M)/).map((d) => { const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', d); return p.getTotalLength(); }));
     const make = {
-      title: (el) => rise([...el.querySelectorAll('.c')], 0, 17, '#f26a1f'),
+      title: (el) => rise([...el.querySelectorAll('.c')], 0, 17, '#b0a6f4'),
       arrows: (el) => [...el.children].forEach((b, i) => {
         add(b, [{ scale: '0 1', opacity: 0 }, { scale: '1 1', opacity: 1 }], 800, 420 + i * 90); b.style.transformOrigin = i ? '0 50%' : '100% 50%';
         add(b.firstElementChild, [{ translate: i ? '-26px 0' : '26px 0', opacity: 0 }, { translate: '0 0', opacity: 1 }], 900, 640 + i * 90);
@@ -754,7 +755,7 @@ class Landing {
           else if (p.hasAttribute('stroke-dasharray')) add(p, [{ opacity: 0 }, { opacity: 1 }], 800, 1450, 'ease-out');
           else { const L = longest(p).toFixed(1); add(p, [{ strokeDasharray: `0 ${L}`, fillOpacity: 0 }, { fillOpacity: 0, offset: 0.6 }, { strokeDasharray: `${L} ${L}`, fillOpacity: 1 }], 1700, 520 + i * 110, 'cubic-bezier(.6,0,.2,1)'); }
         });
-        rise([...name.querySelectorAll('.w')], 560, 34); rise([...when.querySelectorAll('.w')], 900, 34, '#f26a1f');
+        rise([...name.querySelectorAll('.w')], 560, 34); rise([...when.querySelectorAll('.w')], 900, 34, '#b0a6f4');
       },
       follow: (el) => { rise([...el.querySelectorAll('.w')], 0, 60); add(el.querySelector('i'), [{ scale: '0 1' }, { scale: '1 1' }], 1100, 160); },
     };
@@ -782,6 +783,10 @@ class Landing {
   drawLight(time) {
     const W = 1200, H = 48, g = this.lightEl.getContext('2d'), bell = (x) => { const n = (x < 0 ? -x : x) * 256; return n < 1023 ? this.curve[n | 0] : 0; };
     if (!this.curve) this.curve = Float32Array.from({ length: 1024 }, (_, n) => Math.exp(-(((n + 0.5) / 256) ** 2)));
+    if (!this.lut) {
+      const stops = [[0, 16, 14, 36], [0.16, 30, 28, 66], [0.34, 74, 68, 132], [0.52, 122, 100, 178], [0.68, 182, 110, 168], [0.84, 224, 172, 212], [1, 243, 241, 235]];
+      this.lut = new Uint8Array(768); for (let n = 0; n < 256; n++) { const t = n / 255; let j = 0; while (stops[j + 1][0] < t) j++; const f = (t - stops[j][0]) / (stops[j + 1][0] - stops[j][0]); for (let z = 0; z < 3; z++) this.lut[n * 3 + z] = stops[j][z + 1] + (stops[j + 1][z + 1] - stops[j][z + 1]) * f; }
+    }
     if (!this.img) this.img = g.createImageData(W, H);
     const px = this.img.data, t = (time / 8 + 0.36) % 1, center = 0.5 + (t - 0.5) * 1.38;
     const aspect = (this.lightEl.clientWidth || 1440) / (this.lightEl.clientHeight || 900), kx = Math.min(1, aspect / 1.6);
@@ -794,7 +799,7 @@ class Landing {
       for (let j = 0, k = i * 4; j < H; j++, k += 4 * W) {
         const y = (j + 0.5) / H, b = bell((y - hi) * 3.2) * halo, l = bell((y - hi) * 6.85) * core + 0.33 * b, d = bell((y - sp) * 1.95) * side;
         const base = (66 + 78 * bell((y - top - 0.08 * f) * 2.64) + 72 * d + 24 * y + 22 * bell((y - 0.48) * 3)) * gain - 45 * halo * bell((y - hi - 0.32) * 3.8);
-        px[k] = base + 193 * l; px[k + 1] = 0.35 * base - 22 + 42 * d + 215 * l; px[k + 2] = 0.044 * base + 1 + 9 * d + 125 * l * l * l; px[k + 3] = 255;
+        const v = Math.max(0, Math.min(255, (base * 0.62 + 200 * l - 20) | 0)) * 3, c = d * 70; px[k] = this.lut[v] - c * 0.35; px[k + 1] = this.lut[v + 1] + c * 0.5; px[k + 2] = this.lut[v + 2] + c * 0.35; px[k + 3] = 255;
       }
     }
     g.putImageData(this.img, 0, 0);
@@ -804,7 +809,7 @@ class Landing {
     const el = this.els && this.els[i]; if (!el) return;
     const W = el.width, H = el.height, g = el.getContext('2d'), im = g.createImageData(W, H), d = im.data, k = this.k[i];
     const seed = Math.sin(i * 91.7 + 3) * 0.5 + 0.5, side = i % 2 ? 1 : -1, tall = 0.35 + seed * 0.03, wide = 0.285 + seed * 0.025, neck = 0.056 + seed * 0.006;
-    const ramps = [[[28, 6, 2], [190, 52, 10], [255, 214, 150]], [[34, 6, 8], [168, 32, 22], [255, 176, 110]], [[30, 12, 2], [212, 98, 18], [255, 236, 180]]], R = ramps[i % 3];
+    const ramps = [[[10, 14, 46], [42, 84, 186], [176, 216, 244]], [[14, 10, 42], [80, 62, 172], [208, 196, 250]], [[8, 20, 56], [44, 118, 196], [186, 228, 246]]], R = ramps[i % 3];
     const st = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); };
     const top = tall + 0.158, chin = tall + 0.118;
     for (let x = 0; x < W; x++) {
