@@ -9,13 +9,17 @@ class Landing {
   // The journey, in screens scrolled since it locked: a-b letters rise, b-c read, c-d fly through.
   words = [
     { t: 'Learn', stem: 0, y: 0.36, a: -0.6, b: 0, c: 0.45, d: 1.15 },
-    { t: 'Compete', photos: true, size: 0.84, stem: 3, y: 0.16, a: 1.1, b: 1.65, c: 2.1, d: 2.8 },
+    { t: 'Compete', says: true, stem: 3, y: 0.16, a: 1.1, b: 1.65, c: 2.1, d: 2.8 },
     { t: 'Discover', stem: 0, y: 0.36, a: 2.75, b: 3.2, c: 3.6, d: 4.3 },
     { logo: true, a: 4.25, m: 5.5, c: 5.1, d: 6.43 }, // the logo turns until m, and is already drawing you in from c
   ];
-  people0 = 6.88; people1 = 9.48; end = 10.33; skip = 4.58;
-  // Where each scene comes to rest, and how far you scroll before it is called: waiting, Learn, Compete, Discover, the team.
-  rests = [-0.75, 0.3, 1.95, 3.45]; cues = [-0.35, 0.35, 0.85, 1.35];
+  people0 = 6.88; people1 = 9.48; end = 10.33; skip = -1.2;
+  // Compete stops at `hold` for `talk` screens while it turns into a few words about the competitions. Past `cue`, the logo and the team play on their own.
+  hold1 = 2.05; talk = 3.4; cue = 7.12;
+  // Where each entry in the list begins, in screens scrolled.
+  cues = [-0.35, 1.1, 6.15, 7.12];
+  told = ['At HedgeHunt, you follow a trail of puzzles', 'across campus. At EmberHacks, you have', 'eight hours to build something that works.'];
+  toldTall = ['At HedgeHunt, your', 'team follows a trail of', 'puzzles across campus.', 'At EmberHacks, you', 'have eight hours to build', 'something that works.'];
 
   start() {
     this.g = this.cards.map(() => 0); this.k = this.cards.map(() => 0); this.painted = this.cards.map(() => -1);
@@ -48,29 +52,36 @@ class Landing {
   }
 
   /* ---------- the journey ---------- */
+  // How fast the logo sequence plays at each point: quick through the D, easy while the logo turns, quick through the logo, then a soft landing.
+  speed(u) {
+    const k = [[3.6, 1.2], [4.05, 1.5], [4.45, 0.85], [5, 0.85], [5.45, 1.2], [6, 1.6], [6.45, 1.2], [6.9, 0.8]];
+    if (u <= k[0][0]) return k[0][1];
+    for (let i = 1; i < k.length; i++) if (u < k[i][0]) { const t = (u - k[i - 1][0]) / (k[i][0] - k[i - 1][0]); return k[i - 1][1] + (k[i][1] - k[i - 1][1]) * t * t * (3 - 2 * t); }
+    return k[k.length - 1][1];
+  }
   journey(now, dt, still, seen) {
     const pinned = this.pin.matches, clamp = (v) => Math.min(1, Math.max(0, v)), sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
     let u, white = 0;
     if (pinned) {
       const b = this.trackEl.getBoundingClientRect(), vh = this.stageEl.offsetHeight;
       const raw = Math.max(-1, Math.min(this.end + 1 - this.skip, -b.top / vh)), was = this.scene || 0, jump = this.raw == null || Math.abs(raw - this.raw) > 2.5;
-      // Scrolling only gives the cue. Each scene then plays on its own clock, so slow or jerky scrolling cannot be seen in it.
+      // The words follow your scroll. From Discover on, scrolling only gives the cue: the logo and the team play at their own pace.
       this.raw = raw;
       let act = was;
-      while (act < 4 && raw > this.cues[act]) act++;
-      while (act > 0 && raw < this.cues[act - 1] - 0.16) act--;
+      if (!act && raw > this.cue) act = 1; else if (act && raw < this.cue - 0.2) act = 0;
       this.scene = act;
-      const goal = act < 4 ? this.rests[act] : Math.max(this.people0, raw + this.skip);
+      const goal = act ? Math.max(this.people0, raw + this.skip) : raw < this.hold1 ? raw : Math.max(this.hold1, raw - this.talk);
+      const sayGoal = clamp((raw - this.hold1) / this.talk);
       if (act !== was) this.film = true;
-      if (this.u == null || jump) { this.u = goal; this.vel = 0; this.film = false; }
+      if (this.u == null || jump) { this.u = goal; this.vel = 0; this.film = false; this.say = sayGoal; }
+      this.say += (sayGoal - this.say) * (1 - Math.exp(-dt / 130)); if (Math.abs(sayGoal - this.say) < 0.0005) this.say = sayGoal;
       if (this.film) {
-        const v = this.u, left = goal - v, at = this.rests.filter((r) => r <= v + 0.01).length - 1;
+        const v = this.u, left = goal - v;
         // Hurry a little only when someone has scrolled well ahead of what they are seeing.
-        const ahead = Math.max(0, act - at - 1) * (act < 4 || at < 2 ? 0.45 : 0) + (act === 4 ? Math.max(0, raw - 2.9) * 1.5 : 0);
-        const word = this.words.some((w) => w.t && v >= w.a && v < w.b);
-        const pace = (word ? 0.46 : v > 4.25 && v < 6.3 ? 0.66 : v > 6.3 ? 0.56 : 0.64) * (left < 0 ? 1.6 : 1) * Math.min(4, 1 + ahead);
-        const want = Math.max(-pace, Math.min(pace, left * 2.8)) / 1000;
-        this.vel += (want - this.vel) * (1 - Math.exp(-dt / 240)); this.u += this.vel * dt;
+        const ahead = left > 0 ? Math.max(0, raw + this.skip - this.people0 - 0.2) * 1.5 : Math.max(0, -left - 3.2) * 1.6;
+        const pace = this.speed(v) * (left < 0 ? 1.3 : 1) * Math.min(4, 1 + ahead);
+        const want = Math.max(-pace, Math.min(pace, left * 3.4)) / 1000;
+        this.vel += (want - this.vel) * (1 - Math.exp(-dt / 170)); this.u += this.vel * dt;
         if (Math.abs(goal - this.u) < 0.004) this.film = false;
       } else {
         const w = 0.0125, x = this.u - goal, k = (this.vel + w * x) * dt, e = Math.exp(-w * dt);
@@ -82,14 +93,17 @@ class Landing {
       this.wasSeen = seen;
     } else {
       this.u = null;
-      if (this.hold != null) u = this.words[this.hold].b + 0.2;
+      this.say = 0;
+      if (this.hold != null) { u = this.words[this.hold].b + 0.2; if (this.hold === 1) this.say = 0.62; }
       else if (still) u = 0.2;
       else {
-        this.auto = (this.auto + dt / 1000) % 14;
+        this.auto = (this.auto + dt / 1000) % 21;
+        // The same story when the page is not pinned, on a timer.
+        const t = this.auto < 7.9 ? this.auto : this.auto < 14.9 ? 7.9 : this.auto - 7; this.say = clamp((this.auto - 7.9) / 7);
         const key = [[0, -0.6], [1.1, 0], [3.3, 0.45], [4.9, 1.15], [6.1, 1.65], [7.9, 2.1], [9.5, 2.8], [10.5, 3.2], [12.4, 3.6], [13.6, 3.67], [14, 3.69]];
-        let j = 0; while (key[j + 1][0] < this.auto) j++;
-        u = key[j][1] + ((this.auto - key[j][0]) / (key[j + 1][0] - key[j][0])) * (key[j + 1][1] - key[j][1]);
-        white = clamp((this.auto - 13.3) / 0.6);
+        let j = 0; while (key[j + 1][0] < t) j++;
+        u = key[j][1] + ((t - key[j][0]) / (key[j + 1][0] - key[j][0])) * (key[j + 1][1] - key[j][1]);
+        white = clamp((t - 13.3) / 0.6);
       }
     }
     const gone = pinned && u >= this.words[3].d;
@@ -107,6 +121,7 @@ class Landing {
       el.style.opacity = o.toFixed(3); el.style.visibility = o < 0.01 ? 'hidden' : 'visible';
       el.style.transform = `translateY(${((u < w.b ? 16 : -10) * (1 - o)).toFixed(1)}px)`; el.style.filter = o > 0.01 && o < 0.99 ? `blur(${((1 - o) * 9).toFixed(1)}px)` : 'none';
     });
+    const quiet = 1 - sm(this.say / 0.1); [...this.caps[1].children].slice(0, 2).forEach((el) => { el.style.opacity = quiet.toFixed(3); });
     this.uiEl.style.setProperty('--bar', cur === 1 ? 'currentColor' : '#ff8a3d');
     this.tabs.forEach((el, i) => {
       const w = this.words[i], n = this.words[i + 1], on = i === cur;
@@ -417,33 +432,55 @@ class Landing {
     if (hold) face(parts);
     g.globalAlpha = 1;
   }
-  // Photos from our events. Each starts small, soft and faint behind the word, then drifts out past you. t 0 = far away, 1 = gone by.
-  photos(g, W, H, cx, cy, u, q, now, still) {
-    if (!this.shots) {
-      this.shots = [...this.rootEl.querySelectorAll('[data-photo]')].map((im) => ({ im }));
-    }
-    const list = this.shots, n = list.length, w = this.words[1]; if (!n) return;
-    const clamp = (v) => Math.min(1, Math.max(0, v)), sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
-    // A first wave sweeps out as the word arrives, then they keep passing at an easy drift.
-    const back = this.flow == null && u > w.b, gap = this.flowAt == null ? 0 : Math.min(64, now - this.flowAt); this.flowAt = now;
-    if (this.flow == null) { this.flow = back || still ? 1.02 : 0.02; this.rush = back || still ? 0 : 1; }
-    if (!still) { this.rush *= Math.exp(-gap / 1500); this.flow += (gap / 1000) * (0.055 + 0.42 * this.rush); }
-    // Out from the middle, clear of the caption and the list in the lower corners.
-    const ways = [[-0.62, -0.5], [0.7, -0.42], [0.1, 0.62], [-0.8, 0.02], [0.34, -0.66], [0.82, 0.1], [-0.2, -0.68], [-0.16, 0.6]];
-    const tall = H > W, come = sm((u - w.a) / 0.25), go = 1 - sm(q * 1.7), all = [];
-    for (let i = 0; i < n; i++) { const t = this.flow - i / n; if (t > 0) all.push([t % 1, i]); }
-    all.sort((a, b) => a[0] - b[0]);
-    for (const [t, i] of all) {
-      const s = list[i], im = s.im; if (!im.complete || !im.naturalWidth) continue;
+  // Where the small text sits, and the stem of the H in EmberHacks that you leave through.
+  toldFor(W, H) {
+    if (this.toldAt && this.toldAt.W === W && this.toldAt.H === H && this.toldAt.m === this.metrics) return this.toldAt;
+    const tall = H > W, lines = tall ? this.toldTall : this.told, c = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
+    c.font = `500 100px ${FAMILY}`; if ('letterSpacing' in c) c.letterSpacing = '-3px';
+    const wide = Math.max(...lines.map((l) => c.measureText(l).width)) / 100, fs = Math.min((tall ? 0.84 : 0.44) * W / wide, H * (tall ? 0.038 : 0.055)), lead = fs * 1.14;
+    const mid = H * (tall ? 0.44 : 0.46), top = mid - ((lines.length - 1) * lead) / 2 + 0.36 * fs, words = [], out = { W, H, m: this.metrics, fs, mid, w: wide * fs, h: lines.length * lead, words };
+    lines.forEach((l, n) => {
+      const y = top + n * lead, x0 = (W - (c.measureText(l).width / 100) * fs) / 2; let before = '';
+      l.split(' ').forEach((t) => { words.push({ t, x: x0 + (c.measureText(before).width / 100) * fs, y, w: (c.measureText(t).width / 100) * fs }); before += t + ' '; });
+    });
+    const at = words.find((w) => w.t.startsWith('EmberH')), a = (c.measureText('Ember').width / 100) * fs;
+    c.canvas.width = 120; c.canvas.height = 120; c.font = `500 100px ${FAMILY}`; c.fillText('H', 10, 100);
+    const row = c.getImageData(0, 85, 120, 1).data; let l = 0; while (l < 119 && row[l * 4 + 3] < 128) l++; let r = l; while (r < 119 && row[r * 4 + 3] >= 128) r++;
+    out.x = at.x + a + (((l + r) / 2 - 10) / 100) * fs; out.y = at.y - 0.36 * fs; out.thick = (Math.max(4, r - l) / 100) * fs;
+    return (this.toldAt = out);
+  }
+  // The small text: its words turn over into place, then darken one by one as you scroll.
+  tell(c, T, say, W, H, zoom, e) {
+    const clamp = (v) => Math.min(1, Math.max(0, v)), sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, n = T.words.length;
+    c.save();
+    if (zoom > 1) { c.translate(T.x + (W / 2 - T.x) * e, T.y + (H / 2 - T.y) * e); c.scale(zoom, zoom); c.translate(-T.x, -T.y); }
+    c.font = `500 ${T.fs}px ${FAMILY}`; if ('letterSpacing' in c) c.letterSpacing = `${-0.03 * T.fs}px`; c.textBaseline = 'alphabetic'; c.fillStyle = '#000';
+    T.words.forEach((w, i) => {
+      const come = sm(((say - 0.07) / 0.14) * 1.7 - (i / n) * 0.7); if (come <= 0) return;
+      const read = sm(((say - 0.24) / 0.58) * (n + 3) / 4 - i / 4), y = w.y - 0.36 * T.fs;
+      c.save(); c.globalAlpha = come * (0.3 + 0.7 * read); c.translate(w.x + w.w / 2, y + (1 - come) * 0.25 * T.fs); c.scale(Math.max(0.001, Math.sin((come * Math.PI) / 2)), 1); c.fillText(w.t, -w.w / 2, 0.36 * T.fs); c.restore();
+    });
+    // A thin line below fills as you read.
+    const top = T.mid + T.h / 2 + 0.7 * T.fs, foot = H > W ? 0.8 * H : 0.95 * H, len = foot - top, there = sm((say - 0.2) / 0.1);
+    if (len > 20 && zoom === 1) { const lw = Math.max(1, T.fs * 0.035), x = W / 2 - lw / 2; c.globalAlpha = 0.25 * there; c.fillRect(x, top, lw, len); c.globalAlpha = there; c.fillRect(x, top, lw, len * clamp((say - 0.24) / 0.7)); }
+    c.restore(); if ('letterSpacing' in c) c.letterSpacing = '0px';
+  }
+  // Photos from our events, flown past you as you scroll. Each leaves the middle small, soft and faint, and travels in a straight line,
+  // growing exactly as fast as it moves outward, so it reads as depth. A few at a time, each one once.
+  photos(g, W, H, T, say, q) {
+    if (!this.shots) this.shots = [...this.rootEl.querySelectorAll('[data-photo]')].map((im) => ({ im }));
+    const clamp = (v) => Math.min(1, Math.max(0, v)), sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); }, tall = H > W;
+    // Where each one sets out from, as a share of the screen from its middle, and how wide it starts.
+    const ways = [[-0.105, -0.12, 0.04], [0.085, -0.135, 0.05], [0.145, 0.03, 0.045], [-0.045, 0.145, 0.05], [-0.14, -0.015, 0.05], [0.05, 0.15, 0.04], [-0.02, -0.15, 0.05], [0.14, -0.05, 0.05]]; // clear of the list and the link in the lower corners
+    for (let i = this.shots.length - 1; i >= 0; i--) {
+      const s = this.shots[i], im = s.im, t = (say - 0.1 - i * 0.082) / 0.46 + q * 0.7; if (t <= 0 || t > 1.15 || !im.complete || !im.naturalWidth) continue;
       if (!s.far) { const c = document.createElement('canvas'), z = 40 / im.naturalWidth; c.width = 40; c.height = Math.round(im.naturalHeight * z); const f = c.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(im, 0, 0, c.width, c.height); f.globalCompositeOperation = 'saturation'; f.fillStyle = '#808080'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'screen'; f.fillStyle = '#d8602c'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'multiply'; f.fillStyle = '#ffc79c'; f.fillRect(0, 0, 40, c.height); s.far = c; }
-      const near = (0.2 / (1.2 - t) - 0.1667) / 0.8333, [dx, dy] = ways[i % ways.length];
-      const reach = 0.12 + 0.2 * sm(t / 0.6) + 1.2 * near + q * 1.6 * (0.3 + near), size = Math.sqrt((im.naturalWidth / im.naturalHeight) / 1.45);
-      const pw = (tall ? 0.56 : 0.31) * W * size * (0.26 + 1.1 * near) * (1 + q * 1.4), ph = (pw * im.naturalHeight) / im.naturalWidth;
-      const x = cx + dx * reach * W * (tall ? 0.95 : 0.8), y = cy + dy * reach * H * (tall ? 0.5 : 0.95);
-      // Phones have text above and below, so there the photos fade before they reach it.
-      const room = tall ? sm((y - ph / 2 - 0.13 * H) / (0.07 * H)) * sm((0.72 * H - y - ph / 2) / (0.07 * H)) : 1;
-      const see = sm(t / 0.22) * (0.55 + 0.45 * sm((t - 0.25) / 0.3)) * come * go * room; if (see < 0.01 || x + pw / 2 < 0 || x - pw / 2 > W || y + ph / 2 < 0 || y - ph / 2 > H) continue;
-      const clear = sm((t - 0.22) / 0.36), r = Math.min(14, pw * 0.035);
+      const [dx, dy, w0] = ways[i % ways.length], k = Math.pow(tall ? 14 : 20, t), pw = (tall ? 2.1 : 1) * w0 * W * k, ph = (pw * im.naturalHeight) / im.naturalWidth;
+      const x = W / 2 + dx * (tall ? 1.7 : 1) * W * k, y = T.mid + dy * (tall ? 0.8 : 1) * H * k;
+      if (x + pw / 2 < 0 || x - pw / 2 > W || y + ph / 2 < 0 || y - ph / 2 > H) continue;
+      // On phones the list sits above and the link below, so there they fade before they reach either.
+      const room = tall ? sm((y - ph / 2 - 0.12 * H) / (0.07 * H)) * sm((0.89 * H - y - ph / 2) / (0.07 * H)) : 1; if (room < 0.01) continue;
+      const see = room * sm(t / 0.24), clear = sm((t - 0.12) / 0.26), r = Math.min(20, pw * 0.03);
       g.save(); g.beginPath(); if (g.roundRect) g.roundRect(x - pw / 2, y - ph / 2, pw, ph, r); else g.rect(x - pw / 2, y - ph / 2, pw, ph); g.clip();
       if (clear < 1) { g.globalAlpha = see; g.drawImage(s.far, x - pw / 2, y - ph / 2, pw, ph); }
       if (clear > 0) { g.globalAlpha = see * clear; g.drawImage(im, x - pw / 2, y - ph / 2, pw, ph); }
@@ -471,15 +508,16 @@ class Landing {
       else if (!this.logoGL(g, W, H, pw, ph, p, q, time)) { this.art(g, 2, W, H, time, 1.12, 0); this.logo(g, W, H, p, q, time); }
       return;
     }
-    const fs = Math.min(((portrait ? 0.93 : 0.9) * W) / m.width, H * (portrait ? 0.34 : 0.52)) * (portrait ? 1 : w.size || 1), base = H * (portrait ? 0.47 : 0.45) + 0.36 * fs, x0 = (W - m.width * fs) / 2;
-    const px = x0 + m.x * fs, py = base - w.y * fs;
-    const full = 1.3 * Math.max(W / (m.thick * fs), H / (0.3 * fs)), zoom = Math.exp(Math.log(full) * Math.pow(q, 1.35));
+    const fs = Math.min(((portrait ? 0.93 : 0.9) * W) / m.width, H * (portrait ? 0.34 : 0.52)), base = H * (portrait ? 0.47 : 0.45) + 0.36 * fs, x0 = (W - m.width * fs) / 2;
+    const say = w.says ? this.say || 0 : 0, told = say > 0.02 ? this.toldFor(W, H) : null, through = told && q > 0;
+    const px = through ? told.x : x0 + m.x * fs, py = through ? told.y : base - w.y * fs, thick = through ? told.thick : m.thick * fs, tallest = through ? told.fs * 0.3 : 0.3 * fs;
+    const full = 1.3 * Math.max(W / thick, H / tallest), zoom = Math.exp(Math.log(full) * Math.pow(q, 1.35));
     const drawn = q < 1 && u >= w.a, covered = zoom >= full / 1.12;
 
     // The world you are in.
     if (k === 0) { g.fillStyle = '#fdfdfc'; g.fillRect(0, 0, W, H); }
     else this.art(g, k - 1, W, H, time, 1.12, 0);
-    if (w.photos && q < 1) this.photos(g, W, H, W / 2, base - 0.36 * fs, u, q, now, still); else if (now - (this.flowAt || 0) > 200) this.flow = this.flowAt = null;
+    if (told && q < 1) this.photos(g, W, H, told, say, q);
     if (!drawn && q < 1) return;
 
     const letters = (c, alphaRows) => {
@@ -492,6 +530,16 @@ class Landing {
       // Each letter comes into focus and settles, one just after the other.
       const line = (dy, late, alpha) => {
         if (alpha <= 0.003) return;
+        if (say > 0) {
+          // Compete turns over, one letter after the other, and draws in to the middle.
+          const mid = base - 0.36 * fs, n = w.t.length, small = 1 - 0.3 * sm(say / 0.2);
+          for (let i = 0; i < n; i++) {
+            const f = sm((say / 0.17) * 1.6 - (i / n) * 0.6); if (f >= 1) continue;
+            const l = x0 + m.xs[i] * fs, half = ((i + 1 < n ? m.xs[i + 1] : m.width) - m.xs[i]) * fs * 0.5;
+            c.save(); c.globalAlpha = alpha * (1 - f * f); c.translate(W / 2 + (l + half - W / 2) * small, mid + dy * small); c.scale(small * Math.max(0.001, Math.cos((f * Math.PI) / 2)), small); c.fillText(w.t[i], -half, 0.36 * fs); c.restore();
+          }
+          return;
+        }
         c.save(); c.globalAlpha = alpha;
         const n = w.t.length, blurred = rise < 1 ? this.softLetters(k) : null;
         for (let i = 0; i < n; i++) { const r = clamp(rise * 1.75 - (i / n) * 0.65 - late), o = 1 - Math.pow(1 - r, 2.6), soft = (1 - o) * 3; const left = cx + (x0 + m.xs[i] * fs - px) * zoom, right = cx + (x0 + (i + 1 < n ? m.xs[i + 1] : m.width) * fs + 0.08 * fs - px) * zoom; if (r > 0 && right > -40 && left < W + 40) { c.globalAlpha = alpha * sm(r * 1.25); const x = x0 + m.xs[i] * fs, y = base + dy + (1 - o) * 0.13 * fs, a = c.globalAlpha;
@@ -505,7 +553,7 @@ class Landing {
         c.restore();
       };
       // On tall phone screens the word repeats above and below, so it still fills the view.
-      if (portrait && alphaRows && !w.photos) for (const r of [-2, -1, 1, 2]) line(r * fs * 0.98, 0.06 * Math.abs(r), (Math.abs(r) === 1 ? 0.3 : 0.12) * (1 - clamp(q * 4)));
+      if (portrait && alphaRows) for (const r of [-2, -1, 1, 2]) line(r * fs * 0.98, 0.06 * Math.abs(r), (Math.abs(r) === 1 ? 0.3 : 0.12) * (1 - clamp(q * 4)));
       line(0, 0, 1);
       c.restore();
     };
@@ -514,12 +562,15 @@ class Landing {
     else {
       const c = this.ink.getContext('2d');
       c.setTransform(dpr, 0, 0, dpr, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, W, H);
-      letters(c, true);
+      if (!through) letters(c, true);
+      if (told) this.tell(c, told, say, W, H, through ? zoom : 1, sm(q * 1.5));
       // Paint the next world only where the letters are.
       c.globalCompositeOperation = 'source-atop';
-      const near = 1.12 + 0.3 * (1 - sm(q)), rib = 1 - sm(q * 1.25), plain = k ? 1 : sm(q * 1.4);
+      const near = 1.12 + 0.3 * (1 - sm(q)), rib = told ? 1 - sm(say / 0.17) : 1 - sm(q * 1.25), plain = k ? 1 : sm(q * 1.4);
       if (plain < 1) this.art(c, k, W, H, time, near, rib, this.lifted, 1);
       this.art(c, k, W, H, time, near, rib, this.arts, plain);
+      // Small type needs one dark, even colour. It opens up into the next world as you fly in.
+      if (told) { c.globalAlpha = sm((say - 0.07) / 0.1) * (1 - sm((q - 0.25) / 0.4)); c.fillStyle = '#2b0a26'; c.fillRect(0, 0, W, H); c.globalAlpha = 1; }
       c.globalCompositeOperation = 'source-over';
       g.drawImage(this.ink, 0, 0, W, H);
     }
@@ -791,7 +842,7 @@ class Landing {
     click('toggleMenu', () => setMenu(menu.hidden)); click('closeMenu', () => setMenu(false));
     root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); burger.focus(); } });
     click('prev', () => this.slide(-1)); click('next', () => this.slide(1));
-    for (let n = 0; n < 3; n++) click('go' + n, () => { if (this.pin.matches) this.goTo([0.05, 0.6, 1.1][n]); else { this.hold = n; this.kick(); } });
+    for (let n = 0; n < 3; n++) click('go' + n, () => { if (this.pin.matches) this.goTo([0.2, 1.8, 6.85][n]); else { this.hold = n; this.kick(); } });
 
     const look = (n) => { this.hover = n; this.hoverU = this.u; if (this.quiet.matches) this.kick(); };
     this.cards.forEach((el, n) => {
