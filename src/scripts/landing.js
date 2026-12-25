@@ -9,7 +9,7 @@ class Landing {
   // The journey, in screens scrolled since it locked: a-b letters rise, b-c read, c-d fly through.
   words = [
     { t: 'Learn', stem: 0, y: 0.36, a: -0.6, b: 0, c: 0.45, d: 1.15 },
-    { t: 'Compete', stem: 3, y: 0.16, a: 1.1, b: 1.65, c: 2.1, d: 2.8 },
+    { t: 'Compete', photos: true, size: 0.84, stem: 3, y: 0.16, a: 1.1, b: 1.65, c: 2.1, d: 2.8 },
     { t: 'Discover', stem: 0, y: 0.36, a: 2.75, b: 3.2, c: 3.6, d: 4.3 },
     { logo: true, a: 4.25, m: 5.5, c: 5.1, d: 6.43 }, // the logo turns until m, and is already drawing you in from c
   ];
@@ -417,6 +417,40 @@ class Landing {
     if (hold) face(parts);
     g.globalAlpha = 1;
   }
+  // Photos from our events. Each starts small, soft and faint behind the word, then drifts out past you. t 0 = far away, 1 = gone by.
+  photos(g, W, H, cx, cy, u, q, now, still) {
+    if (!this.shots) {
+      this.shots = [...this.rootEl.querySelectorAll('[data-photo]')].map((im) => ({ im }));
+    }
+    const list = this.shots, n = list.length, w = this.words[1]; if (!n) return;
+    const clamp = (v) => Math.min(1, Math.max(0, v)), sm = (v) => { v = clamp(v); return v * v * (3 - 2 * v); };
+    // A first wave sweeps out as the word arrives, then they keep passing at an easy drift.
+    const back = this.flow == null && u > w.b, gap = this.flowAt == null ? 0 : Math.min(64, now - this.flowAt); this.flowAt = now;
+    if (this.flow == null) { this.flow = back || still ? 1.02 : 0.02; this.rush = back || still ? 0 : 1; }
+    if (!still) { this.rush *= Math.exp(-gap / 1500); this.flow += (gap / 1000) * (0.055 + 0.42 * this.rush); }
+    // Out from the middle, clear of the caption and the list in the lower corners.
+    const ways = [[-0.62, -0.5], [0.7, -0.42], [0.1, 0.62], [-0.8, 0.02], [0.34, -0.66], [0.82, 0.1], [-0.2, -0.68], [-0.16, 0.6]];
+    const tall = H > W, come = sm((u - w.a) / 0.25), go = 1 - sm(q * 1.7), all = [];
+    for (let i = 0; i < n; i++) { const t = this.flow - i / n; if (t > 0) all.push([t % 1, i]); }
+    all.sort((a, b) => a[0] - b[0]);
+    for (const [t, i] of all) {
+      const s = list[i], im = s.im; if (!im.complete || !im.naturalWidth) continue;
+      if (!s.far) { const c = document.createElement('canvas'), z = 40 / im.naturalWidth; c.width = 40; c.height = Math.round(im.naturalHeight * z); const f = c.getContext('2d'); f.imageSmoothingQuality = 'high'; f.drawImage(im, 0, 0, c.width, c.height); f.globalCompositeOperation = 'saturation'; f.fillStyle = '#808080'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'screen'; f.fillStyle = '#d8602c'; f.fillRect(0, 0, 40, c.height); f.globalCompositeOperation = 'multiply'; f.fillStyle = '#ffc79c'; f.fillRect(0, 0, 40, c.height); s.far = c; }
+      const near = (0.2 / (1.2 - t) - 0.1667) / 0.8333, [dx, dy] = ways[i % ways.length];
+      const reach = 0.12 + 0.2 * sm(t / 0.6) + 1.2 * near + q * 1.6 * (0.3 + near), size = Math.sqrt((im.naturalWidth / im.naturalHeight) / 1.45);
+      const pw = (tall ? 0.56 : 0.31) * W * size * (0.26 + 1.1 * near) * (1 + q * 1.4), ph = (pw * im.naturalHeight) / im.naturalWidth;
+      const x = cx + dx * reach * W * (tall ? 0.95 : 0.8), y = cy + dy * reach * H * (tall ? 0.5 : 0.95);
+      // Phones have text above and below, so there the photos fade before they reach it.
+      const room = tall ? sm((y - ph / 2 - 0.13 * H) / (0.07 * H)) * sm((0.72 * H - y - ph / 2) / (0.07 * H)) : 1;
+      const see = sm(t / 0.22) * (0.55 + 0.45 * sm((t - 0.25) / 0.3)) * come * go * room; if (see < 0.01 || x + pw / 2 < 0 || x - pw / 2 > W || y + ph / 2 < 0 || y - ph / 2 > H) continue;
+      const clear = sm((t - 0.22) / 0.36), r = Math.min(14, pw * 0.035);
+      g.save(); g.beginPath(); if (g.roundRect) g.roundRect(x - pw / 2, y - ph / 2, pw, ph, r); else g.rect(x - pw / 2, y - ph / 2, pw, ph); g.clip();
+      if (clear < 1) { g.globalAlpha = see; g.drawImage(s.far, x - pw / 2, y - ph / 2, pw, ph); }
+      if (clear > 0) { g.globalAlpha = see * clear; g.drawImage(im, x - pw / 2, y - ph / 2, pw, ph); }
+      g.restore();
+    }
+    g.globalAlpha = 1;
+  }
   drawWords(u, now, still, white) {
     const cv = this.cvEl, W = cv.clientWidth, H = cv.clientHeight; if (!W || !H) return;
     const dpr = Math.min(devicePixelRatio || 1, 1.5, Math.max(1, Math.sqrt(1.7e6 / (W * H)))), pw = Math.round(W * dpr), ph = Math.round(H * dpr);
@@ -437,7 +471,7 @@ class Landing {
       else if (!this.logoGL(g, W, H, pw, ph, p, q, time)) { this.art(g, 2, W, H, time, 1.12, 0); this.logo(g, W, H, p, q, time); }
       return;
     }
-    const fs = Math.min(((portrait ? 0.93 : 0.9) * W) / m.width, H * (portrait ? 0.34 : 0.52)), base = H * (portrait ? 0.47 : 0.45) + 0.36 * fs, x0 = (W - m.width * fs) / 2;
+    const fs = Math.min(((portrait ? 0.93 : 0.9) * W) / m.width, H * (portrait ? 0.34 : 0.52)) * (portrait ? 1 : w.size || 1), base = H * (portrait ? 0.47 : 0.45) + 0.36 * fs, x0 = (W - m.width * fs) / 2;
     const px = x0 + m.x * fs, py = base - w.y * fs;
     const full = 1.3 * Math.max(W / (m.thick * fs), H / (0.3 * fs)), zoom = Math.exp(Math.log(full) * Math.pow(q, 1.35));
     const drawn = q < 1 && u >= w.a, covered = zoom >= full / 1.12;
@@ -445,6 +479,7 @@ class Landing {
     // The world you are in.
     if (k === 0) { g.fillStyle = '#fdfdfc'; g.fillRect(0, 0, W, H); }
     else this.art(g, k - 1, W, H, time, 1.12, 0);
+    if (w.photos && q < 1) this.photos(g, W, H, W / 2, base - 0.36 * fs, u, q, now, still); else if (now - (this.flowAt || 0) > 200) this.flow = this.flowAt = null;
     if (!drawn && q < 1) return;
 
     const letters = (c, alphaRows) => {
@@ -470,7 +505,7 @@ class Landing {
         c.restore();
       };
       // On tall phone screens the word repeats above and below, so it still fills the view.
-      if (portrait && alphaRows) for (const r of [-2, -1, 1, 2]) line(r * fs * 0.98, 0.06 * Math.abs(r), (Math.abs(r) === 1 ? 0.3 : 0.12) * (1 - clamp(q * 4)));
+      if (portrait && alphaRows && !w.photos) for (const r of [-2, -1, 1, 2]) line(r * fs * 0.98, 0.06 * Math.abs(r), (Math.abs(r) === 1 ? 0.3 : 0.12) * (1 - clamp(q * 4)));
       line(0, 0, 1);
       c.restore();
     };
